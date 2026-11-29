@@ -1,9 +1,10 @@
 // Where the dashboard gets its data: the Google Sheet (via the service account).
-// Gmail updates come later (stage 5), so getUpdates is still empty.
+// "อัปเดตใหม่" items come from the hidden _updates tab, filled by the hourly Gmail check.
 import "server-only";
 import { after } from "next/server";
 import { reconcileCalendar } from "./calendar/reconcile";
 import { listApplications } from "./sheets/applications";
+import { listNewUpdates } from "./sheets/updates";
 import { getCalendar, getSheetsApi } from "./server";
 import type { Application, UpdateItem } from "./types";
 
@@ -41,5 +42,10 @@ function syncCalendarAfterResponse(apps: Application[]) {
 }
 
 export async function getUpdates(): Promise<UpdateItem[]> {
-  return [];
+  try {
+    return await listNewUpdates(getSheetsApi());
+  } catch (e) {
+    console.error("[dashboard] reading updates failed:", e instanceof Error ? e.message : e);
+    return [];
+  }
 }

@@ -10,10 +10,10 @@ export function isAllowedEmail(email: string | null | undefined, allowed: string
 
 /**
  * Paths that skip the login check: the login page, Auth.js's own endpoints (sign-in, callback, sign-out),
- * and the Sheet's calendar webhook, which the Apps Script calls with a shared secret instead of a login
- * (the route rejects any request without that secret).
+ * and the two webhooks the Sheet's Apps Script calls (calendar sync, Gmail ingest), which use a shared secret
+ * instead of a login (each route rejects any request without that secret).
  */
-const PUBLIC = [/^\/login$/, /^\/api\/auth(\/|$)/, /^\/api\/calendar\/sync$/];
+const PUBLIC = [/^\/login$/, /^\/api\/auth(\/|$)/, /^\/api\/calendar\/sync$/, /^\/api\/gmail\/ingest$/];
 
 export type Access = "allow" | "login" | "401";
 

@@ -51,6 +51,8 @@ describe("accessFor", () => {
     expect(accessFor("/api/calendar/sync", false)).toBe("allow");
     expect(accessFor("/api/calendar/sync/x", false)).toBe("401");
     expect(accessFor("/api/calendar", false)).toBe("401");
+    expect(accessFor("/api/gmail/ingest", false)).toBe("allow");
+    expect(accessFor("/api/gmail", false)).toBe("401");
   });
   it("does not treat look-alike paths as public", () => {
     expect(accessFor("/login-bypass", false)).toBe("login");

@@ -12,7 +12,8 @@ type GenerateClient = {
   models: { generateContent: (req: { model: string; contents: unknown; config: Record<string, unknown> }) => Promise<{ text?: string }> };
 };
 
-export function makeGeminiGenerate(apiKey: string, model: string, client?: GenerateClient): Generate {
+/** `responseSchema`: the JSON schema Gemini must answer in (defaults to the posting schema). */
+export function makeGeminiGenerate(apiKey: string, model: string, client?: GenerateClient, responseSchema: unknown = postingJsonSchema): Generate {
   const ai: GenerateClient = client ?? (new GoogleGenAI({ apiKey }) as unknown as GenerateClient);
   return async (prompt, image) => {
     const res = await ai.models.generateContent({
@@ -21,7 +22,7 @@ export function makeGeminiGenerate(apiKey: string, model: string, client?: Gener
       contents: image ? [{ role: "user", parts: [{ inlineData: { mimeType: image.mimeType, data: image.data } }, { text: prompt }] }] : prompt,
       config: {
         responseMimeType: "application/json",
-        responseJsonSchema: postingJsonSchema,
+        responseJsonSchema: responseSchema,
         temperature: 0,
         httpOptions: { timeout: GEMINI_TIMEOUT_MS, retryOptions: { attempts: 1 } },
       },

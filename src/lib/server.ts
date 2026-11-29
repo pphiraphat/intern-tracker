@@ -36,11 +36,11 @@ export function getCalendar(): { api: GoogleCalendarApi; appUrl: string | null }
  * Gemini with retry + optional fallback model (GEMINI_FALLBACK_MODEL).
  * `modelUsed()` tells which model answered the last call, so it can be logged.
  */
-export function getGemini() {
+export function getGemini(responseSchema?: unknown) {
   const env = pickEnv(["GEMINI_API_KEY", "GEMINI_MODEL"]);
   const fallback = process.env.GEMINI_FALLBACK_MODEL?.trim();
   const models = [env.GEMINI_MODEL, ...(fallback && fallback !== env.GEMINI_MODEL ? [fallback] : [])];
-  const run = withRetryAndFallback(models.map((model) => ({ model, generate: makeGeminiGenerate(env.GEMINI_API_KEY, model) })));
+  const run = withRetryAndFallback(models.map((model) => ({ model, generate: makeGeminiGenerate(env.GEMINI_API_KEY, model, undefined, responseSchema) })));
   let used = models[0];
   return {
     model: models[0],

@@ -1,8 +1,7 @@
 "use client";
 // "อัปเดตใหม่": status changes found by Gmail sync, plus emails the AI wasn't sure about.
 // Desktop: scrolls inside the card. Mobile: shows 3, then "ดูทั้งหมด".
-// "รับทราบทั้งหมด" can be undone for a few seconds.
-// TODO(plan stage 5): acknowledging will be saved to the system sheet.
+// "รับทราบ" (one item) and "รับทราบทั้งหมด" are saved to the hidden _updates tab and can be undone for a few seconds.
 import { useEffect, useState } from "react";
 import type { UpdateItem } from "@/lib/types";
 import { IconArrowUpRight } from "./icons";
@@ -10,6 +9,11 @@ import { ReviewChip, StatusChip } from "./StatusChip";
 
 const MOBILE_LIMIT = 3;
 const UNDO_MS = 6000;
+
+/** Saves acknowledgement; failures only log (the item simply shows again on the next load). */
+function saveState(ids: string[], state: "seen" | "new") {
+  fetch("/api/updates", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids, state }) }).catch(() => {});
+}
 
 export function UpdatesCard({ items: initial }: { items: UpdateItem[] }) {
   const [items, setItems] = useState(initial);
@@ -27,7 +31,7 @@ export function UpdatesCard({ items: initial }: { items: UpdateItem[] }) {
     return (
       <div role="status" className="flex items-center justify-between rounded-[24px] border border-line bg-surface px-4 py-2 text-[13px] lg:rounded-card lg:px-6">
         <span className="text-muted">รับทราบ {undo.length} รายการแล้ว</span>
-        <button onClick={() => { setItems(undo); setUndo(null); }} className="min-h-11 px-2 font-medium text-accent">
+        <button onClick={() => { saveState(undo.map((u) => u.id), "new"); setItems(undo); setUndo(null); }} className="min-h-11 px-2 font-medium text-accent">
           เลิกทำ
         </button>
       </div>
@@ -44,7 +48,7 @@ export function UpdatesCard({ items: initial }: { items: UpdateItem[] }) {
           <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-medium tabular-nums text-white">{items.length}</span>
         </h2>
         <button
-          onClick={() => { setUndo(items); setItems([]); }}
+          onClick={() => { saveState(items.map((u) => u.id), "seen"); setUndo(items); setItems([]); }}
           className="-mr-2 min-h-11 px-2 text-[13px] font-medium text-muted hover:text-ink"
         >
           รับทราบทั้งหมด
@@ -72,6 +76,16 @@ export function UpdatesCard({ items: initial }: { items: UpdateItem[] }) {
               <span className="hidden lg:inline">ดูอีเมล</span>
               <IconArrowUpRight className="size-[18px] lg:size-[14px]" />
             </a>
+            <button
+              onClick={() => { saveState([u.id], "seen"); setUndo([u]); setItems((all) => all.filter((x) => x.id !== u.id)); }}
+              aria-label={`รับทราบอัปเดตจาก ${u.company}`}
+              title="รับทราบ"
+              className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:text-ink lg:size-9"
+            >
+              <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M5 12l5 5L20 7" />
+              </svg>
+            </button>
           </li>
         ))}
       </ul>
