@@ -177,7 +177,7 @@ async function mockApi() {
     if (path === "/api/applications" && req.method === "POST") return reply(201, { id: "demo-new" }, 4000);
     if (path.startsWith("/api/applications/")) return reply(200, { ok: true }, 4000);
     if (path === "/api/updates") return reply(200, { changed: 1 });
-    if (path === "/api/auth/session") return reply(200, { user: { email: "intern@example.com" } });
+    if (path === "/api/auth/session") return reply(200, { user: {} }); // no photo → the "no user" avatar
     await cdp.send("Fetch.continueRequest", { requestId: p.requestId }).catch(() => {});
   });
 }

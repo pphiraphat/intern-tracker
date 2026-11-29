@@ -16,20 +16,21 @@ export function useAccount(): Account {
   return account;
 }
 
-/** Google profile photo in a circle that fills its parent; first letter of the email if there is no photo. */
+/**
+ * Google profile photo in a circle that fills its parent. Without a photo (still loading, no picture on the
+ * account, or it failed to load): the usual grey "no user" silhouette.
+ */
 export function Avatar({ account }: { account: Account }) {
   const [broken, setBroken] = useState(false);
   if (account.image && !broken) {
     // eslint-disable-next-line @next/next/no-img-element -- small remote avatar; next/image would need remotePatterns config
     return <img src={account.image} alt="" referrerPolicy="no-referrer" className="size-full rounded-full object-cover" onError={() => setBroken(true)} />;
   }
-  const initial = account.email?.trim()[0]?.toUpperCase();
-  if (initial) return <span className="text-sm font-semibold">{initial}</span>;
-  // still loading, or no session info: a person icon instead of an empty circle
   return (
-    <svg viewBox="0 0 24 24" className="size-5 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" />
+    <svg viewBox="0 0 40 40" className="size-full rounded-full" aria-hidden>
+      <rect width="40" height="40" fill="#c4c7c5" />
+      <circle cx="20" cy="15.5" r="7" fill="#ffffff" />
+      <path d="M6 38c1.8-7.6 7.4-11.5 14-11.5S32.2 30.4 34 38z" fill="#ffffff" />
     </svg>
   );
 }
