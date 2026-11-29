@@ -1,4 +1,4 @@
-// Records the README demo clips (assets/demo-*.webp) from the real UI, using the dev-only /demo pages.
+// Records the README demo clips (assets/demo-*.webp + assets/video/demo-*.mp4) from the real UI, using the dev-only /demo pages.
 // Drives headless Chrome over the DevTools Protocol (no extra packages): moves a visible cursor, clicks,
 // types, and answers the app's API calls with sample data, so no Google Sheet, Gemini or login is used.
 //
@@ -6,7 +6,7 @@
 //   npx tsx scripts/record-demos.ts            # all clips
 //   npx tsx scripts/record-demos.ts add edit   # some clips
 import { spawn } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -16,11 +16,12 @@ import { mapExtractionToApplication } from "../src/lib/mapExtraction";
 const BASE = "http://localhost:3000";
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PYTHON = process.env.PYTHON ?? "python";
+const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 const PORT = 9333;
 const FPS = 10;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const POSTING_URL = "https://careers.nova-robotics.example/robotics-intern";
+const POSTING_URL = "https://careers.nova-robotics.example/jobs/robotics-intern";
 const EXTRACT_RESPONSE = {
   extraction: DEMO_EXTRACTION,
   application: mapExtractionToApplication(DEMO_EXTRACTION, POSTING_URL),
@@ -242,7 +243,7 @@ async function mockApi() {
 
 // ---------- recording ----------
 type Frame = { t: number; jpg: Buffer };
-async function record(segment: () => Promise<void>, maxWidth = 1600): Promise<Frame[]> {
+async function record(segment: () => Promise<void>, maxWidth = 1920): Promise<Frame[]> {
   // Screencast: Chrome pushes a frame on every repaint (far faster than one screenshot after another at 2x).
   const frames: Frame[] = [];
   const start = Date.now();
@@ -252,7 +253,7 @@ async function record(segment: () => Promise<void>, maxWidth = 1600): Promise<Fr
   };
   cdp.on("Page.screencastFrame", onFrame);
   // frames are rendered at 2x and scaled down by Chrome to the clip's final width: sharp, and small enough to stream
-  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 88, everyNthFrame: 1, maxWidth, maxHeight: 2000 });
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 94, everyNthFrame: 1, maxWidth, maxHeight: 2000 });
   await sleep(200);
   await segment();
   await sleep(300);
@@ -262,7 +263,7 @@ async function record(segment: () => Promise<void>, maxWidth = 1600): Promise<Fr
   return frames;
 }
 
-function encode(name: string, segments: Frame[][], width: number) {
+function encode(name: string, segments: Frame[][], width = 1600) {
   const dir = mkdtempSync(join(tmpdir(), "it-rec-"));
   let n = 0;
   for (const frames of segments) {
@@ -277,11 +278,19 @@ function encode(name: string, segments: Frame[][], width: number) {
   const out = join("assets", `demo-${name}.webp`);
   // animated WebP: full colour (no 256-colour palette like GIF), so small UI text stays sharp
   const result = execFileSync(PYTHON, ["scripts/frames-to-webp.py", dir, out, String(width), String(1000 / FPS), "1500"], { encoding: "utf-8" });
-  rmSync(dir, { recursive: true, force: true });
   console.log(result.trim(), `(${n} frames recorded)`);
+  // MP4 at the recorded size (1920px; the phone 780px): the sharpest option, and GitHub plays it with
+  // controls once it is uploaded as an attachment (README videos must be github.com/user-attachments links)
+  mkdirSync(join("assets", "video"), { recursive: true });
+  const mp4 = join("assets", "video", `demo-${name}.mp4`);
+  execFileSync(FFMPEG, ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(dir, "f%05d.jpg"),
+    "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2,tpad=stop_mode=clone:stop_duration=1.5,fps=30",
+    "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p", "-movflags", "+faststart", mp4]);
+  console.log(`${mp4}: ${Math.round(statSync(mp4).size / 1024)} KB`);
+  rmSync(dir, { recursive: true, force: true });
 }
 
-// 2x pixel density (frames 2880px wide → saved at 1600px, shown at ~900px), so small text stays crisp.
+// 2x pixel density (frames 2880px wide → streamed at 1920px: MP4 1920px, WebP 1600px, shown at ~900px), so small text stays crisp.
 // Under this override Chrome's synthetic mouse events miss their targets, so clicks are done inside the
 // page (element.click()) while the drawn cursor shows where they happen.
 const desktop = () => cdp.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: Number(process.env.DSF ?? 2), mobile: false });
@@ -312,22 +321,44 @@ const CLIPS: Record<string, () => Promise<void>> = {
 
   async extension() {
     await desktop();
-    await goto("/demo/posting");
+    // a drawn Chrome window (tab strip, address bar, the pinned InternTracker button) around the real pages
+    await goto("/demo/browser", 2500);
+    const frame = "document.getElementById('page').contentWindow";
     const a = await record(async () => {
-      await sleep(700);
-      // the extension's toolbar button (drawn on the page: a headless browser has no toolbar)
-      await js(`(() => { const b = document.createElement('div'); b.id = 'fake-ext'; b.innerHTML = '<img src="/icon.svg" width="22" height="22"> <span>InternTracker — เพิ่มประกาศนี้</span>'; Object.assign(b.style, { position: 'fixed', right: '18px', top: '64px', display: 'flex', gap: '8px', alignItems: 'center', background: '#fff', color: '#0b0b0c', font: '500 13px system-ui', padding: '8px 14px', borderRadius: '999px', boxShadow: '0 6px 24px rgba(0,0,0,.18)', zIndex: 2147483000 }); document.body.appendChild(b); })()`);
       await sleep(900);
-      await click("#fake-ext");
-      await sleep(600);
+      const { x, y } = await locate("#ext-button");
+      await moveTo(x, y, 900);
+      await sleep(500);
+      await js(`document.getElementById('ext-tooltip').style.opacity = '1'`); // Chrome's hover tooltip
+      await sleep(1100);
+      await js(`document.getElementById('ext-tooltip').style.opacity = '0'`);
+      await ripple(x, y);
+      // what the extension does: open <app>/add?from=extension in a new tab next to the posting
+      await js(`(() => {
+        const posting = document.getElementById('tab-posting'), app = document.getElementById('tab-app');
+        posting.dataset.active = 'false'; app.dataset.active = 'true'; app.style.display = 'flex';
+        document.getElementById('omnibox').innerHTML = '<span style="color:#1f1f1f">intern-tracker-six-beta.vercel.app</span><span style="color:#5f6368">/add?from=extension</span>';
+        document.getElementById('page').src = '/demo/add-empty?from=extension';
+      })()`);
+      // …and hand the page's text over once the add page is up
+      for (let i = 0; i < 40; i++) {
+        await sleep(150);
+        if (await js<boolean>(`!!${frame}.document.querySelector('#posting')`)) break;
+      }
+      await sleep(400);
+      await js(`(() => { const w = ${frame}; const p = ${JSON.stringify({ text: DEMO_POSTING_TEXT, url: POSTING_URL, title: "Robotics Software Intern | Nova Robotics Careers" })}; w.__internTrackerPosting = p; w.dispatchEvent(new w.CustomEvent('interntracker:posting', { detail: p })); })()`);
+      await moveTo(1300, 600, 700);
+      await sleep(3800); // AI is "thinking", then the review form fills in
+      // scroll the page inside the window, in steps (see scrollTo)
+      for (let i = 1; i <= 24; i++) {
+        const k = i / 24;
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        await js(`${frame}.scrollTo(0, ${260 * e})`);
+        await sleep(35);
+      }
+      await sleep(2200);
     });
-    await goto("/demo/add-empty?from=extension", 600);
-    const b = await record(async () => {
-      await js(`(() => { const p = ${JSON.stringify({ text: DEMO_POSTING_TEXT, url: POSTING_URL, title: "Robotics Software Intern | Nova Robotics Careers" })}; window.__internTrackerPosting = p; window.dispatchEvent(new CustomEvent('interntracker:posting', { detail: p })); })()`);
-      await sleep(4200);
-      await scrollTo(380, 2200);
-    });
-    encode("extension", [a, b], 1600);
+    encode("extension", [a]);
   },
 
   async dashboard() {
@@ -393,7 +424,7 @@ async function main() {
   const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(CLIPS);
   mkdirSync("assets", { recursive: true });
   const profile = mkdtempSync(join(tmpdir(), "it-chrome-"));
-  const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, "--no-first-run", "--hide-scrollbars", "--disable-gpu", "about:blank"], { stdio: "ignore" });
+  const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, "--no-first-run", "--hide-scrollbars", "--disable-gpu", "--force-device-scale-factor=2", "--window-size=1440,900", "about:blank"], { stdio: "ignore" });
   try {
     let pages: { type: string; webSocketDebuggerUrl: string }[] = [];
     for (let i = 0; i < 50 && !pages.length; i++) {
