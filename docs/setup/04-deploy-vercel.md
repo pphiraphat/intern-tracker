@@ -67,6 +67,7 @@
    | `AUTH_GOOGLE_ID` | |
    | `AUTH_GOOGLE_SECRET` | |
    | `ALLOWED_EMAIL` | |
+   | `GOOGLE_CALENDAR_ID` | ไม่บังคับ — ถ้าตั้งค่าปฏิทินแล้ว (`05-google-calendar.md`) |
 
    ทางลัด: คัดลอกเนื้อหาทั้งไฟล์ `.env.local` ไปวางในช่อง Key ช่องแรก Vercel จะแยกเป็นหลายตัวให้เอง จากนั้นแก้ `AUTH_SECRET` เป็นค่าใหม่
 

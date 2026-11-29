@@ -21,6 +21,8 @@ and it is easy to miss one. InternTracker keeps the spreadsheet you already use,
 - **Google Sheets is the database** — the app reads and writes your existing sheet by header name, so you can keep editing
   it by hand. A hidden tab keeps each extraction (AI output vs. your final version) for measuring accuracy later.
 - **Dashboard** — urgent "closing soon, not applied yet" cards, status counts, a searchable list; edit or delete any row.
+- **Google Calendar** — closing-date and interview events with reminders in a dedicated calendar, updated or removed
+  as the application changes (optional; uses the same service account).
 - **Single-user login** — Google sign-in restricted to one allowed email; every page and API route is protected.
 - **Free to run** — Gemini free tier, Google Sheets API, Vercel Hobby.
 
@@ -64,7 +66,8 @@ Requirements: Node.js 20+, a Google account, a Google Sheet for your application
    1. `01-google-cloud-service-account.md` — service account that can edit your sheet (`GOOGLE_SERVICE_ACCOUNT_*`, `SPREADSHEET_ID`)
    2. `02-sheet-changes-for-gemini.md` — columns and dropdown values the app expects
    3. `03-google-login.md` — OAuth client for sign-in (`AUTH_*`, `ALLOWED_EMAIL`)
-   4. Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`, `GEMINI_MODEL`, optional `GEMINI_FALLBACK_MODEL`)
+   4. `05-google-calendar.md` — optional calendar sync (`GOOGLE_CALENDAR_ID`)
+   5. Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`, `GEMINI_MODEL`, optional `GEMINI_FALLBACK_MODEL`)
 3. Prepare the sheet (adds missing columns and the hidden tabs; safe to run again): `npm run setup:sheet`
 4. Start: `npm run dev` → http://localhost:3000
 
@@ -81,7 +84,7 @@ Checks: `npm test` · `npm run lint` · `npm run build`. Deploying: `docs/setup/
 
 - [x] Add postings from link, text or screenshot, with review before saving
 - [x] Dashboard, edit and delete, single-user login
-- [ ] Google Calendar events for deadlines and interviews
+- [x] Google Calendar events for deadlines and interviews (kept in sync on save; `npm run sync:calendar` for existing rows)
 - [ ] Hourly Gmail sync (GitHub Actions) to update statuses from HR replies
 - [ ] Chrome extension: one click on a posting page (works on sites that need login)
 - [ ] Measure extraction accuracy from the saved AI-vs-final log

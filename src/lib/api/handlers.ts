@@ -1,6 +1,8 @@
 // Request handling for the API routes, kept free of Next.js so it can be unit-tested.
 // Each handler validates its input with Zod and returns { status, body }.
 import { z } from "zod";
+import type { CalendarApi } from "../calendar/api";
+import { removeCalendarEvents, syncCalendar } from "../calendar/sync";
 import type { ExtractResult, ImageInput } from "../extract/extractPosting";
 import type { FetchResult } from "../fetchPage";
 import { mapExtractionToApplication } from "../mapExtraction";
@@ -11,6 +13,24 @@ import { getDetails, logExtraction, saveDetails } from "../sheets/system";
 import { APPLY_CHANNELS, PROGRAM_TYPES, STATUSES } from "../types";
 
 export type HandlerResult = { status: number; body: unknown };
+
+/** Optional Google Calendar sync. appUrl (this site's origin) goes into event descriptions as an edit link. */
+export type CalendarDeps = { api: CalendarApi; appUrl: string | null } | null | undefined;
+
+/**
+ * Runs a calendar step without letting it break the save: the Sheet is the source of truth,
+ * so a calendar error is logged and reported as { calendar: "failed" }, and the request still succeeds.
+ */
+async function calendarStep(calendar: CalendarDeps, step: (c: NonNullable<CalendarDeps>) => Promise<void>): Promise<{ calendar?: "failed" }> {
+  if (!calendar) return {};
+  try {
+    await step(calendar);
+    return {};
+  } catch (e) {
+    console.error("[calendar] sync failed:", e instanceof Error ? e.message : e);
+    return { calendar: "failed" };
+  }
+}
 const MAX_TEXT = 50_000;
 /** Image types Gemini reads. The page shrinks images before upload; this is the server-side cap (~4 MB file). */
 export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"] as const;
@@ -112,7 +132,7 @@ const CreateBody = z.object({
   confirmDuplicate: z.boolean().optional(),
 });
 
-export async function handleCreate(body: unknown, deps: { api: SheetsApi; model: string }): Promise<HandlerResult> {
+export async function handleCreate(body: unknown, deps: { api: SheetsApi; model: string; calendar?: CalendarDeps }): Promise<HandlerResult> {
   const parsed = CreateBody.safeParse(body);
   if (!parsed.success) return { status: 400, body: { error: "bad_request", message: "ข้อมูลในฟอร์มไม่ครบหรือไม่ถูกต้อง", issues: parsed.error.issues.map((i) => i.path.join(".")) } };
   const { application, extraction, confirmDuplicate } = parsed.data;
@@ -133,7 +153,8 @@ export async function handleCreate(body: unknown, deps: { api: SheetsApi; model:
     model: parsed.data.model ?? deps.model,
     promptVersion: parsed.data.promptVersion,
   });
-  return { status: 201, body: saved };
+  const cal = await calendarStep(deps.calendar, (c) => syncCalendar(c.api, saved, c.appUrl));
+  return { status: 201, body: { ...saved, ...cal } };
 }
 
 export async function handleList(deps: { api: SheetsApi }): Promise<HandlerResult> {
@@ -146,10 +167,11 @@ export async function handleGet(id: string, deps: { api: SheetsApi }): Promise<H
   return { status: 200, body: { application, details: await getDetails(deps.api, id) } };
 }
 
-export async function handleDelete(id: string, deps: { api: SheetsApi }): Promise<HandlerResult> {
+export async function handleDelete(id: string, deps: { api: SheetsApi; calendar?: CalendarDeps }): Promise<HandlerResult> {
   try {
     await deleteApplication(deps.api, id);
-    return { status: 200, body: { deleted: id } };
+    const cal = await calendarStep(deps.calendar, (c) => removeCalendarEvents(c.api, id));
+    return { status: 200, body: { deleted: id, ...cal } };
   } catch (e) {
     if (e instanceof Error && /not found/.test(e.message)) return { status: 404, body: { error: "not_found" } };
     throw e;
@@ -159,14 +181,15 @@ export async function handleDelete(id: string, deps: { api: SheetsApi }): Promis
 /** Sheet fields to change, plus optional edited details (saved to _details; the latest row wins). */
 const PatchBody = ApplicationFields.partial().extend({ details: PostingExtractionSchema.optional() }).strip();
 
-export async function handlePatch(id: string, body: unknown, deps: { api: SheetsApi }): Promise<HandlerResult> {
+export async function handlePatch(id: string, body: unknown, deps: { api: SheetsApi; calendar?: CalendarDeps }): Promise<HandlerResult> {
   const parsed = PatchBody.safeParse(body);
   if (!parsed.success) return { status: 400, body: { error: "bad_request", issues: parsed.error.issues.map((i) => i.path.join(".")) } };
   const { details, ...fields } = parsed.data;
   try {
     const updated = await updateApplication(deps.api, id, fields);
     if (details) await saveDetails(deps.api, id, details);
-    return { status: 200, body: updated };
+    const cal = await calendarStep(deps.calendar, (c) => syncCalendar(c.api, updated, c.appUrl));
+    return { status: 200, body: { ...updated, ...cal } };
   } catch (e) {
     if (e instanceof Error && /not found/.test(e.message)) return { status: 404, body: { error: "not_found" } };
     throw e;

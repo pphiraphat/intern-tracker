@@ -163,3 +163,48 @@ describe("list / get / patch", () => {
     expect((await handlePatch(created.id, { status: "Hired" }, { api })).status).toBe(400);
   });
 });
+
+describe("calendar sync", () => {
+  class FakeCal {
+    events = new Map<string, unknown>();
+    fail = false;
+    async upsert(id: string, e: unknown) {
+      if (this.fail) throw new Error("calendar down");
+      this.events.set(id, e);
+    }
+    async remove(id: string) {
+      if (this.fail) throw new Error("calendar down");
+      this.events.delete(id);
+    }
+  }
+  const calDeps = (cal: FakeCal) => ({ api: cal, appUrl: "https://app.test" });
+
+  it("create adds the deadline event; marking applied removes it; delete removes everything", async () => {
+    const api = sheet();
+    const cal = new FakeCal();
+    const created = (await handleCreate(createBody, { api, model: "m", calendar: calDeps(cal) })).body as { id: string };
+    expect([...cal.events.keys()]).toEqual([`itc${created.id.replace(/-/g, "")}`]);
+
+    await handlePatch(created.id, { status: "Applied", interviewAt: "2027-01-10T10:00" }, { api, calendar: calDeps(cal) });
+    expect([...cal.events.keys()]).toEqual([`its${created.id.replace(/-/g, "")}`]);
+
+    await handleDelete(created.id, { api, calendar: calDeps(cal) });
+    expect(cal.events.size).toBe(0);
+  });
+
+  it("a calendar failure never blocks saving; the response says so", async () => {
+    const api = sheet();
+    const cal = new FakeCal();
+    cal.fail = true;
+    const r = await handleCreate(createBody, { api, model: "m", calendar: calDeps(cal) });
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({ calendar: "failed" });
+    expect(((await handleList({ api })).body as unknown[]).length).toBe(1);
+  });
+
+  it("no calendar configured → works as before", async () => {
+    const r = await handleCreate(createBody, { api: sheet(), model: "m", calendar: null });
+    expect(r.status).toBe(201);
+    expect(r.body).not.toHaveProperty("calendar");
+  });
+});

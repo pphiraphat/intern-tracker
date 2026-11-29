@@ -3,7 +3,7 @@
 import { unauthorized } from "@/auth";
 import { connection } from "next/server";
 import { handleCreate, handleList } from "@/lib/api/handlers";
-import { getGemini, getSheetsApi } from "@/lib/server";
+import { getCalendar, getGemini, getSheetsApi } from "@/lib/server";
 
 export async function GET() {
   const denied = await unauthorized();
@@ -17,6 +17,6 @@ export async function POST(request: Request) {
   const denied = await unauthorized();
   if (denied) return denied;
   const body = await request.json().catch(() => null);
-  const r = await handleCreate(body, { api: getSheetsApi(), model: getGemini().model });
+  const r = await handleCreate(body, { api: getSheetsApi(), model: getGemini().model, calendar: getCalendar(new URL(request.url).origin) });
   return Response.json(r.body, { status: r.status });
 }
