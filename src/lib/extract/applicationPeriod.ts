@@ -23,7 +23,9 @@ const MONTH_TOKEN = "([ก-๙]{1,3}\\.[ก-๙]{1,2}\\.?|[A-Za-z]{3,9}|[ก-๙
 
 const monthOf = (token: string): number | null => MONTHS.find(([re]) => re.test(token.trim()))?.[1] ?? null;
 
-const LABEL = /(application\s+period|apply\s+period|applications?\s+(open|close)|ระยะเวลารับสมัคร|ช่วงรับสมัคร|ช่วงเวลารับสมัคร|เปิดรับสมัคร|รับสมัคร)/i;
+// Only labels that name the application window. A bare "รับสมัคร" is left out: "รับสมัครนักศึกษาฝึกงาน
+// ช่วง มิ.ย. - ส.ค." is a heading whose months are the internship, not the application period.
+const LABEL = /(application\s+period|apply\s+period|applications?\s+(open|close)|ระยะเวลารับสมัคร|ช่วงรับสมัคร|ช่วงเวลารับสมัคร|เปิดรับสมัคร|วันรับสมัคร|ปิดรับสมัคร)/i;
 /** where the application section ends: the next numbered heading or another period/interview label */
 const SECTION_END = /\n\s*(\d+\.|interview|internship\s+period|results?|ระยะเวลาฝึก|ช่วงฝึก|สัมภาษณ์|ประกาศผล)/i;
 
@@ -42,10 +44,18 @@ export function inferApplicationWindow(text: string, todayIso: string): { open: 
   const range = new RegExp(`${MONTH_TOKEN}(?:\\s*[-–—]\\s*|\\s+to\\s+|\\s+ถึง\\s+)${MONTH_TOKEN}`, "gi");
   const covered: [number, number][] = [];
 
-  const add = (startM: number, endM: number) => {
-    // the next closing date on or after today
-    let closeY = ty;
-    if (endM < tm || (endM === tm && lastDay(ty, endM) < td)) closeY++;
+  /** A year written right after the months ("December 2025", "ธันวาคม 2570") — Buddhist-era years converted. */
+  const yearAfter = (endIndex: number): number | null => {
+    const m = section.slice(endIndex, endIndex + 10).match(/^\s*,?\s*(\d{4})\b/);
+    if (!m) return null;
+    const y = Number(m[1]);
+    return y >= 2400 ? y - 543 : y;
+  };
+
+  const add = (startM: number, endM: number, year: number | null = null) => {
+    // a written year is used as is (an old posting stays in the past); otherwise the next closing date on or after today
+    let closeY = year ?? ty;
+    if (year === null && (endM < tm || (endM === tm && lastDay(ty, endM) < td))) closeY++;
     const openY = startM > endM ? closeY - 1 : closeY;
     windows.push({ open: `${openY}-${pad(startM)}-01`, close: `${closeY}-${pad(endM)}-${pad(lastDay(closeY, endM))}` });
   };
@@ -54,7 +64,7 @@ export function inferApplicationWindow(text: string, todayIso: string): { open: 
     const a = monthOf(m[1]);
     const b = monthOf(m[2]);
     if (a && b) {
-      add(a, b);
+      add(a, b, yearAfter(m.index! + m[0].length));
       covered.push([m.index!, m.index! + m[0].length]);
     }
   }
@@ -62,7 +72,7 @@ export function inferApplicationWindow(text: string, todayIso: string): { open: 
   for (const m of section.matchAll(new RegExp(MONTH_TOKEN, "gi"))) {
     if (covered.some(([s, e]) => m.index! >= s && m.index! < e)) continue;
     const month = monthOf(m[1]);
-    if (month) add(month, month);
+    if (month) add(month, month, yearAfter(m.index! + m[0].length));
   }
 
   if (!windows.length) return null;

@@ -71,10 +71,15 @@ function grabPage() {
   const selection = String(window.getSelection() || "").trim();
   // The posting itself, not the whole page: feeds (LinkedIn) hold many posts plus menus and ads.
   // Order: what you selected → known posting containers → the page's main area → whole body.
-  const pick = (sel, min = 80) => {
+  // the elements the text actually came from — apply links are taken only from these, so links of
+  // other jobs on the page ("Similar jobs" Apply buttons, ads) do not mislead the AI
+  const used = new Set();
+  const pick = (sel, min = 80, record = true) => {
     const el = document.querySelector(sel);
     const t = el && el.innerText ? el.innerText.trim() : "";
-    return t.length >= min ? t : "";
+    if (t.length < min) return "";
+    if (record) used.add(el);
+    return t;
   };
   const isLinkedInPost = /linkedin\.com\/(posts|feed\/update)\//.test(location.href);
   // Class names change often; the "About the job" heading does not. Take the job title (h1) and the
@@ -88,6 +93,7 @@ function grabPage() {
     for (let i = 0; i < 4 && box && (box.innerText || "").trim().length < 300; i++) box = box.parentElement;
     const body = box ? box.innerText.trim() : "";
     if (body.length < 80) return "";
+    used.add(box);
     const title = (document.querySelector("h1") || {}).innerText || "";
     return title && !body.startsWith(title.trim()) ? `${title.trim()}\n\n${body}` : body;
   };
@@ -106,13 +112,18 @@ function grabPage() {
     pick("main article") ||
     pick("article") ||
     pick("main, [role='main']") ||
-    (document.body && document.body.innerText) ||
+    pick("body", 1) ||
     "";
+  if (text && text === selection) {
+    const range = window.getSelection().rangeCount ? window.getSelection().getRangeAt(0) : null;
+    const node = range && range.commonAncestorContainer;
+    if (node) used.add(node.nodeType === 1 ? node : node.parentElement);
+  }
   if (text !== selection) {
     // Job title + company from the page header when the chosen block lacks them (e.g. JobsDB's details box)
     const header = [
-      pick("[data-automation='job-detail-title'], h1", 2),
-      pick("[data-automation='advertiser-name']", 2),
+      pick("[data-automation='job-detail-title'], h1", 2, false),
+      pick("[data-automation='advertiser-name']", 2, false),
     ].filter((h) => h && !text.includes(h));
     if (header.length) text = `${header.join("\n")}\n\n${text}`;
     // Drop "similar jobs / other jobs from this company" lists that follow the posting
@@ -120,8 +131,13 @@ function grabPage() {
     if (tail > 200) text = text.slice(0, tail);
   }
   // apply links help the AI pick the channel (LINE, Google Form, company site)
-  const links = Array.from(document.querySelectorAll("a[href]"))
-    .filter((a) => /apply|สมัคร|line\.me|lin\.ee|forms\.gle|docs\.google\.com\/forms/i.test(`${a.textContent} ${a.href}`))
+  const APPLY = /apply|สมัคร|line\.me|lin\.ee|forms\.gle|docs\.google\.com\/forms/i;
+  const CHANNEL = /line\.me|lin\.ee|forms\.gle|docs\.google\.com\/forms/i; // a specific channel, never another job's "Apply"
+  const scopes = used.size ? Array.from(used).filter(Boolean) : [document];
+  const inScope = Array.from(new Set(scopes.flatMap((root) => Array.from(root.querySelectorAll("a[href]"))))).filter((a) => APPLY.test(`${a.textContent} ${a.href}`));
+  // nothing in the posting itself (e.g. the LINE link sits in the page footer) → LINE/Google Form links from the page
+  const anchors = inScope.length ? inScope : Array.from(document.querySelectorAll("a[href]")).filter((a) => CHANNEL.test(a.href));
+  const links = anchors
     .slice(0, 20)
     .map((a) => {
       // Facebook/LinkedIn wrap outside links in a redirect (l.facebook.com/l.php?u=…, linkedin.com/redir?url=…)

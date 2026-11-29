@@ -37,6 +37,16 @@ describe("inferApplicationWindow", () => {
     expect(inferApplicationWindow("Application Period: January - February", "2027-03-01")).toEqual({ open: "2028-01-01", close: "2028-02-29" });
   });
 
+  it("a 'รับสมัคร…ฝึกงาน' heading is not an application period (those months are the internship)", () => {
+    expect(inferApplicationWindow("รับสมัครนักศึกษาฝึกงาน ช่วง มิ.ย. - ส.ค. 2570", "2026-11-29")).toBeNull();
+    expect(inferApplicationWindow("We are hiring interns: June - August", "2026-11-29")).toBeNull();
+  });
+
+  it("a year written next to the months is used as is (an old posting stays in the past)", () => {
+    expect(inferApplicationWindow("Application Period: November - December 2025", "2026-11-29")).toEqual({ open: "2025-11-01", close: "2025-12-31" });
+    expect(inferApplicationWindow("ระยะเวลารับสมัคร: พฤศจิกายน - ธันวาคม 2570", "2026-11-29")).toEqual({ open: "2027-11-01", close: "2027-12-31" });
+  });
+
   it("only reads the application period — never the internship or interview months", () => {
     expect(inferApplicationWindow("Internship Period: May - August\nInterview: February", "2026-11-29")).toBeNull();
     expect(inferApplicationWindow("No dates here", "2026-11-29")).toBeNull();
