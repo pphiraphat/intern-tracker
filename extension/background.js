@@ -69,12 +69,70 @@ chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove(`pend
 /** Runs inside the posting page. Selected text wins (if you selected the posting part on purpose). */
 function grabPage() {
   const selection = String(window.getSelection() || "").trim();
-  const text = selection.length > 200 ? selection : (document.body && document.body.innerText) || "";
+  // The posting itself, not the whole page: feeds (LinkedIn) hold many posts plus menus and ads.
+  // Order: what you selected → known posting containers → the page's main area → whole body.
+  const pick = (sel, min = 80) => {
+    const el = document.querySelector(sel);
+    const t = el && el.innerText ? el.innerText.trim() : "";
+    return t.length >= min ? t : "";
+  };
+  const isLinkedInPost = /linkedin\.com\/(posts|feed\/update)\//.test(location.href);
+  // Class names change often; the "About the job" heading does not. Take the job title (h1) and the
+  // smallest block around that heading that holds the description.
+  const aboutJob = () => {
+    const heading = Array.from(document.querySelectorAll("h1,h2,h3")).find((h) =>
+      /^(about the job|เกี่ยวกับงาน|job description|รายละเอียดงาน)$/i.test((h.innerText || "").trim()),
+    );
+    if (!heading) return "";
+    let box = heading.parentElement;
+    for (let i = 0; i < 4 && box && (box.innerText || "").trim().length < 300; i++) box = box.parentElement;
+    const body = box ? box.innerText.trim() : "";
+    if (body.length < 80) return "";
+    const title = (document.querySelector("h1") || {}).innerText || "";
+    return title && !body.startsWith(title.trim()) ? `${title.trim()}\n\n${body}` : body;
+  };
+  const both = (a, b) => [pick(a), pick(b, 1)].filter(Boolean).join("\n\n");
+  let text =
+    (selection.length >= 30 && selection) ||
+    aboutJob() ||
+    // LinkedIn job page seen without logging in
+    (pick(".show-more-less-html__markup") && both(".top-card-layout__entity-info", ".show-more-less-html__markup")) ||
+    // LinkedIn job page: top card (company/title) + description
+    [pick(".job-details-jobs-unified-top-card__container--two-pane, .jobs-unified-top-card"), pick(".jobs-description, #job-details")].filter(Boolean).join("\n\n") ||
+    // LinkedIn single post page: the first post only (comments/others below are not included)
+    (isLinkedInPost && pick(".feed-shared-update-v2__description, .update-components-text, .feed-shared-update-v2")) ||
+    // JobsDB and most job boards / company sites
+    pick("[data-automation='jobAdDetails']") ||
+    pick("main article") ||
+    pick("article") ||
+    pick("main, [role='main']") ||
+    (document.body && document.body.innerText) ||
+    "";
+  if (text !== selection) {
+    // Job title + company from the page header when the chosen block lacks them (e.g. JobsDB's details box)
+    const header = [
+      pick("[data-automation='job-detail-title'], h1", 2),
+      pick("[data-automation='advertiser-name']", 2),
+    ].filter((h) => h && !text.includes(h));
+    if (header.length) text = `${header.join("\n")}\n\n${text}`;
+    // Drop "similar jobs / other jobs from this company" lists that follow the posting
+    const tail = text.search(/\n(similar jobs|people also viewed|jobs you may be interested in|more jobs from|งานที่คล้ายกัน|งานที่น่าสนใจ|หางานทั้งหมดของบริษัทนี้|ตำแหน่งงานอื่น\s*(ๆ)?\s*ของบริษัท|งานอื่น\s*(ๆ)?\s*ของบริษัท)/i);
+    if (tail > 200) text = text.slice(0, tail);
+  }
   // apply links help the AI pick the channel (LINE, Google Form, company site)
   const links = Array.from(document.querySelectorAll("a[href]"))
     .filter((a) => /apply|สมัคร|line\.me|lin\.ee|forms\.gle|docs\.google\.com\/forms/i.test(`${a.textContent} ${a.href}`))
     .slice(0, 20)
-    .map((a) => `${(a.textContent || "").trim().slice(0, 60) || "link"} -> ${a.href}`);
+    .map((a) => {
+      // Facebook/LinkedIn wrap outside links in a redirect (l.facebook.com/l.php?u=…, linkedin.com/redir?url=…)
+      let href = a.href;
+      try {
+        const u = new URL(href);
+        const real = /(^|\.)facebook\.com$/.test(u.hostname) ? u.searchParams.get("u") : /linkedin\.com$/.test(u.hostname) ? u.searchParams.get("url") : null;
+        if (real && /^https?:\/\//.test(real)) href = real;
+      } catch (e) {}
+      return `${(a.textContent || "").trim().slice(0, 60) || "link"} -> ${href}`;
+    });
   const full = links.length ? `${text}\n\nApply links:\n${links.join("\n")}` : text;
   return { text: full.slice(0, 50000), url: location.href, title: document.title };
 }
