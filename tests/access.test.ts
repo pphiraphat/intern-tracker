@@ -47,6 +47,11 @@ describe("accessFor", () => {
     expect(accessFor("/api/applications", false)).toBe("401");
     expect(accessFor("/api/extract", false)).toBe("401");
   });
+  it("the Sheet's sync webhook skips the login check (it checks its own secret)", () => {
+    expect(accessFor("/api/calendar/sync", false)).toBe("allow");
+    expect(accessFor("/api/calendar/sync/x", false)).toBe("401");
+    expect(accessFor("/api/calendar", false)).toBe("401");
+  });
   it("does not treat look-alike paths as public", () => {
     expect(accessFor("/login-bypass", false)).toBe("login");
     expect(accessFor("/api/authx", false)).toBe("401");

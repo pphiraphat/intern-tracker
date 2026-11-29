@@ -67,7 +67,8 @@ Requirements: Node.js 20+, a Google account, a Google Sheet for your application
    2. `02-sheet-changes-for-gemini.md` — columns and dropdown values the app expects
    3. `03-google-login.md` — OAuth client for sign-in (`AUTH_*`, `ALLOWED_EMAIL`)
    4. `05-google-calendar.md` — optional calendar sync (`GOOGLE_CALENDAR_ID`)
-   5. Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`, `GEMINI_MODEL`, optional `GEMINI_FALLBACK_MODEL`)
+   5. `06-apps-script.md` — optional Apps Script in the Sheet so direct Sheet edits update the calendar within seconds (`SYNC_SECRET`)
+   6. Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`, `GEMINI_MODEL`, optional `GEMINI_FALLBACK_MODEL`)
 3. Prepare the sheet (adds missing columns and the hidden tabs; safe to run again): `npm run setup:sheet`
 4. Start: `npm run dev` → http://localhost:3000
 
