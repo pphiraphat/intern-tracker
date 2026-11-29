@@ -35,6 +35,7 @@ describe("isAllowedEmail", () => {
 describe("accessFor", () => {
   it("lets anyone reach the login page and the auth endpoints", () => {
     expect(accessFor("/login", false)).toBe("allow");
+    expect(accessFor("/how-it-works", false)).toBe("allow");
     expect(accessFor("/api/auth/callback/google", false)).toBe("allow");
   });
   it("logged-in users go anywhere", () => {

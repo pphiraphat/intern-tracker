@@ -148,3 +148,8 @@ body {
     transition: none !important;
   }
 }
+
+/* /how-it-works: the current step's line "flows" toward its arrow */
+.flow-dash { animation: flow-dash 0.9s linear infinite; }
+@keyframes flow-dash { to { stroke-dashoffset: -15; } }
+@media (prefers-reduced-motion: reduce) { .flow-dash { animation: none; } }

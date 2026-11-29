@@ -93,4 +93,23 @@ describe("setupSheet", () => {
     expect(tabs).toEqual(expect.arrayContaining([{ title: DETAILS_SHEET, hidden: true }, { title: EXTRACTIONS_SHEET, hidden: true }]));
     expect(await setupSheet(api)).toEqual([]);
   });
+
+  it("a brand-new spreadsheet (no main tab) gets the tab and every header", async () => {
+    const api = new FakeSheets({});
+    const actions = await setupSheet(api);
+    expect(actions[0]).toMatch(/created tab Intern Tracker/);
+    expect((await api.getValues(SHEET_NAME))[0]).toEqual(HEADERS);
+    expect(await setupSheet(api)).toEqual([]);
+  });
+
+  it("an existing but empty main tab gets the headers", async () => {
+    const api = new FakeSheets({ [SHEET_NAME]: [] });
+    await setupSheet(api);
+    expect((await api.getValues(SHEET_NAME))[0]).toEqual(HEADERS);
+  });
+
+  it("a main tab that has other headers but misses some of ours is not touched (could be the wrong sheet)", async () => {
+    const api = new FakeSheets({ [SHEET_NAME]: [["Name", "Notes"]] });
+    await expect(setupSheet(api)).rejects.toThrow(/missing original column/);
+  });
 });

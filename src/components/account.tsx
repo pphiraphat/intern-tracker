@@ -23,5 +23,13 @@ export function Avatar({ account }: { account: Account }) {
     // eslint-disable-next-line @next/next/no-img-element -- small remote avatar; next/image would need remotePatterns config
     return <img src={account.image} alt="" referrerPolicy="no-referrer" className="size-full rounded-full object-cover" onError={() => setBroken(true)} />;
   }
-  return <span className="text-sm font-semibold">{account.email?.trim()[0]?.toUpperCase() ?? ""}</span>;
+  const initial = account.email?.trim()[0]?.toUpperCase();
+  if (initial) return <span className="text-sm font-semibold">{initial}</span>;
+  // still loading, or no session info: a person icon instead of an empty circle
+  return (
+    <svg viewBox="0 0 24 24" className="size-5 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" />
+    </svg>
+  );
 }
