@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import type { SheetsApi } from "../sheets/api";
 import type { Application } from "../types";
 import type { CalendarApi } from "./api";
-import { plannedEvents, type CalendarEvent } from "./events";
+import { eventIds, plannedEvents, type CalendarEvent } from "./events";
 
 export const CALENDAR_STATE_SHEET = "_calendar";
 const HEADERS = ["eventId", "fingerprint"];
@@ -36,18 +36,36 @@ async function writeState(sheets: SheetsApi, state: Map<string, string>, previou
 
 export type ReconcileResult = { updated: number; removed: number; failed: number };
 
-export async function reconcileCalendar(sheets: SheetsApi, cal: CalendarApi, apps: Application[], appUrl: string | null): Promise<ReconcileResult> {
+/**
+ * `onlyAppIds`: limit the check to these applications (a save, a delete, a Gmail update) so their events
+ * are written AND remembered here — otherwise deleting the row later in the Sheet would leave the event
+ * behind. An id in the list that has no app in `apps` means "deleted": its events are removed.
+ * Without it, the whole Sheet is checked (dashboard, Apps Script, sync:calendar).
+ */
+export async function reconcileCalendar(
+  sheets: SheetsApi,
+  cal: CalendarApi,
+  apps: Application[],
+  appUrl: string | null,
+  onlyAppIds?: string[],
+): Promise<ReconcileResult> {
   const previous = await readState(sheets);
   const next = new Map(previous);
   const result: ReconcileResult = { updated: 0, removed: 0, failed: 0 };
 
   const wanted = new Map<string, CalendarEvent | null>();
-  for (const app of apps) {
+  const inScope = onlyAppIds ? apps.filter((a) => onlyAppIds.includes(a.id)) : apps;
+  for (const app of inScope) {
     if (!app.id) continue; // ids are assigned when the list is read; picked up next time
     for (const { id, event } of plannedEvents(app, appUrl)) wanted.set(id, event);
   }
-  // events we created for rows that are no longer in the Sheet
-  for (const id of previous.keys()) if (!wanted.has(id)) wanted.set(id, null);
+  if (onlyAppIds) {
+    // scoped: only these applications' own event ids can be removed
+    for (const appId of onlyAppIds) for (const id of Object.values(eventIds(appId))) if (!wanted.has(id)) wanted.set(id, null);
+  } else {
+    // events we created for rows that are no longer in the Sheet
+    for (const id of previous.keys()) if (!wanted.has(id)) wanted.set(id, null);
+  }
 
   for (const [id, event] of wanted) {
     try {

@@ -1,5 +1,6 @@
 // Which application an email is about (spec §6.3). Three ways, strongest first:
-//   1. sender's domain = the company domain in "อีเมลติดต่อ" (subdomains too: careers.scg.com → scg.com)
+//   1. sender's domain = the company domain in "อีเมลติดต่อ" (subdomains too: hr@careers.scg.com → scg.com;
+//      a careers-site contact like career.scg.com also matches hr@scg.com)
 //   2. sender's address = a personal address in "อีเมลติดต่อ" (an HR person using Gmail)
 //   3. company name in the subject or the start of the body (recruiters, Workday-style systems)
 // Generic mail domains (gmail.com …) never match as a whole domain.
@@ -27,6 +28,17 @@ function contactsOf(app: Application): string[] {
     .filter(Boolean);
 }
 
+/**
+ * The app fills "อีเมลติดต่อ" from the posting site's host, which is often a careers subdomain
+ * (career.scg.com) while HR writes from the main domain (scg.com). Drop such a prefix so both match.
+ */
+const SITE_PREFIX = /^(www|careers?|jobs?|recruit(ment|ing)?|hr|apply|talent|join)\./;
+function companyDomains(contact: string): string[] {
+  const base = contact.replace(SITE_PREFIX, "");
+  return base !== contact && base.includes(".") ? [contact, base] : [contact];
+}
+const sameOrSub = (domain: string, d: string) => domain === d || domain.endsWith(`.${d}`);
+
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Whole-word, case-insensitive (Thai has no spaces, so "word" means not inside a Latin word/number). */
@@ -40,7 +52,7 @@ export function matchEmail(email: IncomingEmail, apps: Application[]): MatchResu
   const domain = address.split("@")[1] ?? "";
 
   const byDomain = candidates.filter((a) =>
-    contactsOf(a).some((c) => !c.includes("@") && !GENERIC_EMAIL_DOMAINS.includes(c) && (domain === c || domain.endsWith(`.${c}`))),
+    contactsOf(a).some((c) => !c.includes("@") && !GENERIC_EMAIL_DOMAINS.includes(c) && companyDomains(c).some((d) => sameOrSub(domain, d))),
   );
   if (byDomain.length) return { apps: byDomain, by: "domain" };
 

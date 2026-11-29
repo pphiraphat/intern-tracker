@@ -24,6 +24,9 @@ var QUIET_MS = 3000;
 var FIRST_LOOKBACK_DAYS = 3;
 /** Messages per request to the website (its limit is 25). */
 var BATCH = 20;
+/** Threads per Gmail search page (Gmail's maximum), and a safety cap on pages per run. */
+var PAGE = 100;
+var MAX_PAGES = 20;
 
 /** Run once (again after updating this file): checks settings, installs both triggers, test-syncs. */
 function setup() {
@@ -45,12 +48,12 @@ function testSync() {
   Logger.log(result.ok ? '✓ ' + result.text : '✗ HTTP ' + result.code + ': ' + result.text);
 }
 
-/** Installed trigger: runs on every edit / row insert / row delete in the spreadsheet. */
-function onSheetChange(e) {
-  // the app's own hidden tabs (_details, _calendar, …) are not the user's data
-  var sheet = e && e.source ? e.source.getActiveSheet() : null;
-  if (sheet && sheet.getName().charAt(0) === '_') return;
-
+/**
+ * Installed trigger: runs on every edit / row insert / row delete in the spreadsheet.
+ * (An onChange event does not say which tab changed; edits to the app's hidden tabs just cause a
+ * harmless extra check — the website only rewrites events that actually differ.)
+ */
+function onSheetChange() {
   // debounce: typing in several cells quickly → one sync after the last edit
   var cache = CacheService.getScriptCache();
   var stamp = String(Date.now()) + Math.random();
@@ -58,7 +61,8 @@ function onSheetChange(e) {
   Utilities.sleep(QUIET_MS);
   if (cache.get('lastChange') !== stamp) return; // a newer edit will do the sync
 
-  var lock = LockService.getScriptLock();
+  // Its own lock (the document lock), so a long hourly Gmail check (script lock) never blocks this.
+  var lock = LockService.getDocumentLock();
   if (!lock.tryLock(30000)) return;
   try {
     var result = callSync_(readConfig_());
@@ -79,10 +83,26 @@ function checkGmail() {
     var last = Number(props.getProperty('LAST_GMAIL_CHECK') || 0);
     // 5-minute overlap so nothing slips between runs; the website ignores messages it has already seen
     var since = last ? last - 300 : startedAt - FIRST_LOOKBACK_DAYS * 86400;
-    var query = 'after:' + since + ' -from:me -in:sent -in:chats -in:spam -in:trash -category:promotions -category:social';
+    // Social/Promotions are included: LinkedIn and job-board status emails often land there.
+    // Emails that match no application are dropped by the website without reaching Gemini.
+    var query = 'after:' + since + ' -from:me -in:sent -in:chats -in:spam -in:trash';
+
+    var threads = [];
+    var tooMany = false;
+    for (var page = 0; page < MAX_PAGES; page++) {
+      var batch = GmailApp.search(query, page * PAGE, PAGE);
+      threads = threads.concat(batch);
+      if (batch.length < PAGE) break;
+      if (page === MAX_PAGES - 1) {
+        // more than we can read in one run: keep LAST_GMAIL_CHECK so nothing is skipped; the website
+        // ignores what it has already processed, so the next runs work through the rest
+        console.warn('InternTracker: more than ' + PAGE * MAX_PAGES + ' threads since the last check');
+        tooMany = true;
+      }
+    }
 
     var messages = [];
-    GmailApp.search(query, 0, 100).forEach(function (thread) {
+    threads.forEach(function (thread) {
       thread.getMessages().forEach(function (m) {
         if (m.getDate().getTime() / 1000 < since) return;
         messages.push({
@@ -107,8 +127,11 @@ function checkGmail() {
       var r = JSON.parse(res.text);
       Object.keys(totals).forEach(function (k) { totals[k] += r[k] || 0; });
     }
-    props.setProperty('LAST_GMAIL_CHECK', String(startedAt));
+    if (!tooMany) props.setProperty('LAST_GMAIL_CHECK', String(startedAt));
     Logger.log('Gmail: ' + messages.length + ' new email(s) → ' + JSON.stringify(totals));
+    // catch any Sheet edit whose calendar sync could not run while this check was busy
+    var sync = callSync_(cfg);
+    if (!sync.ok) console.error('InternTracker calendar sync failed: HTTP ' + sync.code + ' ' + sync.text);
   } finally {
     lock.releaseLock();
   }

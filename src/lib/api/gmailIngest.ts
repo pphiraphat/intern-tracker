@@ -4,13 +4,14 @@
 // moved or labelled. Emails that match no application never reach Gemini.
 import { z } from "zod";
 import type { CalendarApi } from "../calendar/api";
-import { syncCalendar } from "../calendar/sync";
+import { reconcileCalendar } from "../calendar/reconcile";
 import type { Generate } from "../extract/extractPosting";
 import { classifyEmail, EMAIL_PROMPT_VERSION } from "../gmail/classify";
 import { decideUpdate } from "../gmail/decide";
 import { matchEmail } from "../gmail/match";
 import type { SheetsApi } from "../sheets/api";
 import { listApplications, updateApplication } from "../sheets/applications";
+import { MAX_CELL_CHARS } from "../sheets/system";
 import { addUpdate, processedMessageIds } from "../sheets/updates";
 import type { Application } from "../types";
 import { secretMatches } from "./calendarSync";
@@ -33,6 +34,16 @@ const IngestBody = z.object({
     )
     .max(MAX_MESSAGES),
 });
+
+/** Appends a line to the notes, dropping the oldest lines if the cell would get too big for Sheets. */
+function appendNote(notes: string, line: string): string {
+  let out = notes ? `${notes}\n${line}` : line;
+  while (out.length > MAX_CELL_CHARS) {
+    const cut = out.indexOf("\n");
+    out = cut === -1 ? out.slice(-MAX_CELL_CHARS) : out.slice(cut + 1);
+  }
+  return out;
+}
 
 /** "2026-11-29T03:00:00Z" → "2026-11-29" in Thai time (falls back to today for odd dates). */
 function bangkokDate(iso: string, fallback: string): string {
@@ -68,7 +79,10 @@ export async function handleGmailIngest(
       console.error("[gmail] classify failed:", e instanceof Error ? e.message : e);
       return { status: 502, body: { error: "ai_error", ...counts } }; // not recorded → retried next run
     }
-    const decision = decideUpdate(app, cls, { ambiguous: match.apps.length > 1, emailDate });
+    let decision = decideUpdate(app, cls, { ambiguous: match.apps.length > 1, emailDate });
+    // Anyone can write an email that mentions a company name (newsletters, spam, a crafted message),
+    // so a name-only match may suggest a change but never makes one.
+    if (decision.action === "update" && match.by === "name") decision = { action: "review", why: "จับคู่จากชื่อบริษัทเท่านั้น — ตรวจว่าใช่อีเมลจากบริษัทจริง" };
     const record = { messageId: email.id, threadId: email.threadId, appId: app.id, company: app.company, receivedAt: email.date, promptVersion: EMAIL_PROMPT_VERSION };
 
     if (decision.action === "skip") {
@@ -81,14 +95,14 @@ export async function handleGmailIngest(
     } else {
       counts.updated++;
       const [, mm, dd] = emailDate.split("-");
-      const patch: Partial<Application> = { notes: `${app.notes ? `${app.notes}\n` : ""}[Gmail ${dd}/${mm}] ${cls.reason}` };
+      const patch: Partial<Application> = { notes: appendNote(app.notes, `[Gmail ${dd}/${mm}] ${cls.reason}`) };
       if (decision.status) patch.status = decision.status;
       if (decision.appliedDate) patch.appliedDate = decision.appliedDate;
       if (decision.interviewAt) patch.interviewAt = decision.interviewAt;
       const updated = await updateApplication(deps.sheets, app.id, patch);
       Object.assign(app, updated); // later emails in this batch see the new status
       if (deps.calendar) {
-        await syncCalendar(deps.calendar.api, updated, deps.calendar.appUrl).catch((e) =>
+        await reconcileCalendar(deps.sheets, deps.calendar.api, [updated], deps.calendar.appUrl, [updated.id]).catch((e) =>
           console.error("[gmail] calendar sync failed:", e instanceof Error ? e.message : e),
         );
       }

@@ -1,7 +1,8 @@
 "use client";
 // "อัปเดตใหม่": status changes found by Gmail sync, plus emails the AI wasn't sure about.
 // Desktop: scrolls inside the card. Mobile: shows 3, then "ดูทั้งหมด".
-// "รับทราบ" (one item) and "รับทราบทั้งหมด" are saved to the hidden _updates tab and can be undone for a few seconds.
+// "รับทราบ" (one item) and "รับทราบทั้งหมด" are saved to the hidden _updates tab; "เลิกทำ" shows for a few
+// seconds after either and puts those items back.
 import { useEffect, useState } from "react";
 import type { UpdateItem } from "@/lib/types";
 import { IconArrowUpRight } from "./icons";
@@ -26,16 +27,26 @@ export function UpdatesCard({ items: initial }: { items: UpdateItem[] }) {
     return () => clearTimeout(t);
   }, [undo]);
 
+  // Puts the acknowledged items back without dropping the ones still in the card.
+  function restore() {
+    if (!undo) return;
+    saveState(undo.map((u) => u.id), "new");
+    setItems((cur) => [...undo, ...cur.filter((c) => !undo.some((u) => u.id === c.id))]);
+    setUndo(null);
+  }
+
+  const undoBar = undo && (
+    <div role="status" className="flex items-center justify-between text-[13px]">
+      <span className="text-muted">รับทราบ {undo.length} รายการแล้ว</span>
+      <button onClick={restore} className="min-h-11 px-2 font-medium text-accent">
+        เลิกทำ
+      </button>
+    </div>
+  );
+
   if (items.length === 0) {
-    if (!undo) return null;
-    return (
-      <div role="status" className="flex items-center justify-between rounded-[24px] border border-line bg-surface px-4 py-2 text-[13px] lg:rounded-card lg:px-6">
-        <span className="text-muted">รับทราบ {undo.length} รายการแล้ว</span>
-        <button onClick={() => { saveState(undo.map((u) => u.id), "new"); setItems(undo); setUndo(null); }} className="min-h-11 px-2 font-medium text-accent">
-          เลิกทำ
-        </button>
-      </div>
-    );
+    if (!undoBar) return null;
+    return <div className="rounded-[24px] border border-line bg-surface px-4 py-2 lg:rounded-card lg:px-6">{undoBar}</div>;
   }
 
   const scrollable = items.length > MOBILE_LIMIT;
@@ -54,6 +65,8 @@ export function UpdatesCard({ items: initial }: { items: UpdateItem[] }) {
           รับทราบทั้งหมด
         </button>
       </div>
+
+      {undoBar}
 
       <ul className={`min-h-0 flex-1 lg:overflow-y-auto thin-scroll ${scrollable ? "lg:scroll-fade" : ""}`}>
         {items.map((u, i) => (

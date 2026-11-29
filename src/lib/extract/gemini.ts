@@ -6,7 +6,8 @@ import { GoogleGenAI } from "@google/genai";
 import { postingJsonSchema } from "../schema";
 import type { Generate } from "./extractPosting";
 
-export const GEMINI_TIMEOUT_MS = 30_000;
+/** Per call. Worst case = one timed-out call per model (2 × 25 s) — inside the routes' 60 s maxDuration. */
+export const GEMINI_TIMEOUT_MS = 25_000;
 
 type GenerateClient = {
   models: { generateContent: (req: { model: string; contents: unknown; config: Record<string, unknown> }) => Promise<{ text?: string }> };

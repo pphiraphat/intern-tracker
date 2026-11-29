@@ -74,6 +74,38 @@ describe("reconcileCalendar", () => {
     expect(cal.events.size).toBe(0);
   });
 
+  it("scoped to one application: records its events, leaves others alone", async () => {
+    const sheets = new FakeSheets({});
+    const cal = new CountingCalendar();
+    const other = app({ id: "99999999-2222-3333-4444-555555555555" });
+    await reconcileCalendar(sheets, cal, [app()], null, [app().id]);
+    expect(cal.calls).toEqual(["upsert itc"]);
+    // the other app is not in scope → untouched even though it is missing from the list
+    cal.calls = [];
+    await reconcileCalendar(sheets, cal, [], null, [other.id]);
+    expect(cal.calls).toEqual([]);
+    expect(cal.events.size).toBe(1);
+  });
+
+  it("an event made by a save is removed when the row is later deleted directly in the Sheet", async () => {
+    const sheets = new FakeSheets({});
+    const cal = new CountingCalendar();
+    await reconcileCalendar(sheets, cal, [app({ interviewAt: "2027-01-10T10:00" })], null, [app().id]); // a save
+    await reconcileCalendar(sheets, cal, [], null); // dashboard / Apps Script check after the row was deleted
+    expect(cal.events.size).toBe(0);
+  });
+
+  it("deleting through the app (scoped, no app) removes its events and forgets them", async () => {
+    const sheets = new FakeSheets({});
+    const cal = new CountingCalendar();
+    await reconcileCalendar(sheets, cal, [app()], null);
+    await reconcileCalendar(sheets, cal, [], null, [app().id]);
+    expect(cal.events.size).toBe(0);
+    cal.calls = [];
+    await reconcileCalendar(sheets, cal, [], null);
+    expect(cal.calls).toEqual([]);
+  });
+
   it("rows without an id yet are skipped", async () => {
     const cal = new CountingCalendar();
     await reconcileCalendar(new FakeSheets({}), cal, [app({ id: "" })], null);

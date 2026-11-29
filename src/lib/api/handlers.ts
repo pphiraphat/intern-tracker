@@ -2,7 +2,7 @@
 // Each handler validates its input with Zod and returns { status, body }.
 import { z } from "zod";
 import type { CalendarApi } from "../calendar/api";
-import { removeCalendarEvents, syncCalendar } from "../calendar/sync";
+import { reconcileCalendar, type ReconcileResult } from "../calendar/reconcile";
 import type { ExtractResult, ImageInput } from "../extract/extractPosting";
 import type { FetchResult } from "../fetchPage";
 import { mapExtractionToApplication } from "../mapExtraction";
@@ -21,11 +21,11 @@ export type CalendarDeps = { api: CalendarApi; appUrl: string | null } | null | 
  * Runs a calendar step without letting it break the save: the Sheet is the source of truth,
  * so a calendar error is logged and reported as { calendar: "failed" }, and the request still succeeds.
  */
-async function calendarStep(calendar: CalendarDeps, step: (c: NonNullable<CalendarDeps>) => Promise<void>): Promise<{ calendar?: "failed" }> {
+async function calendarStep(calendar: CalendarDeps, step: (c: NonNullable<CalendarDeps>) => Promise<ReconcileResult>): Promise<{ calendar?: "failed" }> {
   if (!calendar) return {};
   try {
-    await step(calendar);
-    return {};
+    const r = await step(calendar);
+    return r.failed ? { calendar: "failed" } : {};
   } catch (e) {
     console.error("[calendar] sync failed:", e instanceof Error ? e.message : e);
     return { calendar: "failed" };
@@ -153,7 +153,7 @@ export async function handleCreate(body: unknown, deps: { api: SheetsApi; model:
     model: parsed.data.model ?? deps.model,
     promptVersion: parsed.data.promptVersion,
   });
-  const cal = await calendarStep(deps.calendar, (c) => syncCalendar(c.api, saved, c.appUrl));
+  const cal = await calendarStep(deps.calendar, (c) => reconcileCalendar(deps.api, c.api, [saved], c.appUrl, [saved.id]));
   return { status: 201, body: { ...saved, ...cal } };
 }
 
@@ -170,7 +170,7 @@ export async function handleGet(id: string, deps: { api: SheetsApi }): Promise<H
 export async function handleDelete(id: string, deps: { api: SheetsApi; calendar?: CalendarDeps }): Promise<HandlerResult> {
   try {
     await deleteApplication(deps.api, id);
-    const cal = await calendarStep(deps.calendar, (c) => removeCalendarEvents(c.api, id));
+    const cal = await calendarStep(deps.calendar, (c) => reconcileCalendar(deps.api, c.api, [], c.appUrl, [id]));
     return { status: 200, body: { deleted: id, ...cal } };
   } catch (e) {
     if (e instanceof Error && /not found/.test(e.message)) return { status: 404, body: { error: "not_found" } };
@@ -188,7 +188,7 @@ export async function handlePatch(id: string, body: unknown, deps: { api: Sheets
   try {
     const updated = await updateApplication(deps.api, id, fields);
     if (details) await saveDetails(deps.api, id, details);
-    const cal = await calendarStep(deps.calendar, (c) => syncCalendar(c.api, updated, c.appUrl));
+    const cal = await calendarStep(deps.calendar, (c) => reconcileCalendar(deps.api, c.api, [updated], c.appUrl, [id]));
     return { status: 200, body: { ...updated, ...cal } };
   } catch (e) {
     if (e instanceof Error && /not found/.test(e.message)) return { status: 404, body: { error: "not_found" } };

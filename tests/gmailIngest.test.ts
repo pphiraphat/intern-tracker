@@ -74,6 +74,24 @@ describe("handleGmailIngest", () => {
     expect(items[0]).toMatchObject({ status: null, meta: expect.stringContaining("ขอเอกสารเพิ่ม") });
   });
 
+  it("a match by company name only never changes the status — it is shown for review", async () => {
+    const sheets = sheet();
+    const r = await handleGmailIngest(SECRET, { messages: [msg({ from: "news@media.com", subject: "SCG rejected the plan" })] }, deps(sheets, ai({ category: "rejected" })));
+    expect(r.body).toMatchObject({ matched: 1, updated: 0, review: 1 });
+    expect((await listApplications(sheets)).find((a) => a.id === "scg-id")!.status).toBe("Applied");
+    expect((await listNewUpdates(sheets))[0]).toMatchObject({ status: null, meta: expect.stringContaining("ชื่อบริษัท") });
+  });
+
+  it("notes never grow past the Sheets cell limit (newest lines kept)", async () => {
+    const sheets = sheet();
+    const { updateApplication } = await import("@/lib/sheets/applications");
+    await updateApplication(sheets, "scg-id", { notes: "x".repeat(44_990) });
+    await handleGmailIngest(SECRET, { messages: [msg({})] }, deps(sheets, ai({})));
+    const notes = (await listApplications(sheets)).find((a) => a.id === "scg-id")!.notes;
+    expect(notes.length).toBeLessThanOrEqual(45_000);
+    expect(notes.endsWith("เชิญสัมภาษณ์ 10 ม.ค.")).toBe(true);
+  });
+
   it("acknowledged items leave the card, and can be brought back (undo)", async () => {
     const sheets = sheet();
     await handleGmailIngest(SECRET, { messages: [msg({})] }, deps(sheets, ai({})));

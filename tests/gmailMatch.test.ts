@@ -49,6 +49,13 @@ describe("matchEmail", () => {
     expect(matchEmail(mail({ from: "hr@scg.com", subject: "SCG vs Agoda" }), apps)).toEqual({ apps: [scg], by: "domain" });
   });
 
+  it("a careers-site subdomain in contacts still matches the company's mail domain", () => {
+    const scgSite = app({ id: "scg2", company: "SCG", contacts: "career.scg.com" });
+    expect(matchEmail(mail({ from: "recruit@scg.com" }), [scgSite])).toEqual({ apps: [scgSite], by: "domain" });
+    expect(matchEmail(mail({ from: "noreply@jobs.scg.com" }), [scgSite]).by).toBe("domain");
+    expect(matchEmail(mail({ from: "hr@notscg.com" }), [scgSite]).by).not.toBe("domain");
+  });
+
   it("rows typed without an id are ignored", () => {
     expect(matchEmail(mail({ from: "hr@scg.com" }), [app({ id: "", contacts: "scg.com" })]).apps).toEqual([]);
   });
