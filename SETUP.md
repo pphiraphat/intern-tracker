@@ -229,16 +229,12 @@ Screenshots and clips use the dev-only `/demo` pages (made-up companies, no real
 ```bash
 npm run dev                                 # in another terminal; set devIndicators: false in next.config.ts to hide the "N" button
 npx tsx scripts/record-demos.ts             # assets/demo-*.webp + assets/video/demo-*.mp4 (real UI at 2x, API answered with sample data)
-python scripts/webp-to-gif.py               # assets/*.gif from the .webp files (what the README shows)
+python scripts/webp-to-gif.py               # assets/*.gif (what the README shows): 1800px, only changed areas per frame
 python scripts/make-flow-svg.py             # assets/architecture.svg
 python scripts/make-animations.py <frames> # assets/flow-*.webp + tour.webp from /how-it-works?flow=…&step=… screenshots
 ```
 
 Requires Google Chrome, ffmpeg and Python with Pillow.
-
-GitHub only plays videos in a README from its own attachment links: drag an `.mp4` from `assets/video/` into any
-comment box on github.com, copy the `https://github.com/user-attachments/assets/…` link it gives (without posting),
-and put that link on its own line in the README.
 
 ## 7. Troubleshooting
 

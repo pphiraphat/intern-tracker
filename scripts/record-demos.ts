@@ -279,8 +279,8 @@ function encode(name: string, segments: Frame[][], width = 1600) {
   // animated WebP: full colour (no 256-colour palette like GIF), so small UI text stays sharp
   const result = execFileSync(PYTHON, ["scripts/frames-to-webp.py", dir, out, String(width), String(1000 / FPS), "1500"], { encoding: "utf-8" });
   console.log(result.trim(), `(${n} frames recorded)`);
-  // MP4 at the recorded size (1920px; the phone 780px): the sharpest option, and GitHub plays it with
-  // controls once it is uploaded as an attachment (README videos must be github.com/user-attachments links)
+  // MP4 at the recorded size (1920px; the phone 780px): the sharp source scripts/webp-to-gif.py makes the
+  // README GIFs from (it can also be uploaded to GitHub as a video)
   mkdirSync(join("assets", "video"), { recursive: true });
   const mp4 = join("assets", "video", `demo-${name}.mp4`);
   execFileSync(FFMPEG, ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(dir, "f%05d.jpg"),
