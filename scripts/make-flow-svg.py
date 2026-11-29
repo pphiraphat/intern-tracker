@@ -16,13 +16,14 @@ NODES = {
     "calendar": (806, 330, "Google Calendar", "deadlines & interviews"),
 }
 STEPS = [
-    ("you", "app", "1  You paste a link, text or screenshot (or click the extension)"),
-    ("app", "gemini", "2  Gemini extracts the fields as strict JSON — never guessing"),
-    ("gemini", "app", "3  Validated with Zod · unclear fields flagged for review"),
-    ("app", "sheet", "4  Saved as a row in your own Google Sheet"),
-    ("app", "calendar", "5  Closing date → calendar event with reminders"),
-    ("script", "gmail", "6  Every hour: Apps Script reads new HR emails (read-only)"),
-    ("script", "app", "7  Matched emails are classified → status moves forward"),
+    ("you", "app", "1  You paste a link, text or screenshot"),
+    ("ext", "app", "2  …or one click in the Chrome extension on any posting page"),
+    ("app", "gemini", "3  Gemini extracts the fields as strict JSON — never guessing"),
+    ("gemini", "app", "4  Validated with Zod · unclear fields flagged for review"),
+    ("app", "sheet", "5  Saved as a row in your own Google Sheet"),
+    ("app", "calendar", "6  Closing date → calendar event with reminders"),
+    ("script", "gmail", "7  Every hour: Apps Script reads new HR emails (read-only)"),
+    ("script", "app", "8  Matched emails are classified → status moves forward"),
 ]
 SLOT = 2.2  # seconds per step
 # icons, same as src/components/FlowExplorer.tsx: full-colour service logos from src/lib/brandIcons.json

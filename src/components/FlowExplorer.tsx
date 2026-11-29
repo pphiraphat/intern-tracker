@@ -27,7 +27,8 @@ const FLOWS: Flow[] = [
     name: "Add a posting",
     thai: "เพิ่มประกาศ",
     steps: [
-      { from: "you", to: "app", title: "Paste a link, text or screenshot", detail: "Or click the Chrome extension on any posting page — it sends that page's text, even behind a login (LinkedIn, JobsDB)." },
+      { from: "you", to: "app", title: "Paste a link, text or screenshot", detail: "On the add page: a posting's link (the server fetches it), its text, or a screenshot of a poster." },
+      { from: "ext", to: "app", title: "…or one click in the extension", detail: "On any posting page — even behind a login (LinkedIn, JobsDB) — the extension sends that page's text and link to the add page, which starts the summary by itself." },
       { from: "app", to: "app", title: "Fetch & clean the page", detail: "For a link, the server fetches the page (blocking private/internal addresses) and keeps only the readable text plus apply links." },
       { from: "app", to: "gemini", title: "Ask Gemini — with a strict JSON schema", detail: "The prompt says: never guess. Unknown → null, unclear → listed in uncertainFields. Buddhist-era years are converted." },
       { from: "gemini", to: "app", title: "Validate the answer", detail: "Zod checks the shape; dates are normalised; a month-only application period becomes the next closing date, flagged. Busy model → retry, then a fallback model." },

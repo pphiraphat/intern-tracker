@@ -1,4 +1,4 @@
-// Records the README demo clips (assets/demo-*.gif) from the real UI, using the dev-only /demo pages.
+// Records the README demo clips (assets/demo-*.webp) from the real UI, using the dev-only /demo pages.
 // Drives headless Chrome over the DevTools Protocol (no extra packages): moves a visible cursor, clicks,
 // types, and answers the app's API calls with sample data, so no Google Sheet, Gemini or login is used.
 //
@@ -15,7 +15,7 @@ import { mapExtractionToApplication } from "../src/lib/mapExtraction";
 
 const BASE = "http://localhost:3000";
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
+const PYTHON = process.env.PYTHON ?? "python";
 const PORT = 9333;
 const FPS = 10;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -57,6 +57,9 @@ class CDP {
   on(method: string, fn: (p: Record<string, unknown>) => void) {
     this.listeners.set(method, [...(this.listeners.get(method) ?? []), fn]);
   }
+  off(method: string, fn: (p: Record<string, unknown>) => void) {
+    this.listeners.set(method, (this.listeners.get(method) ?? []).filter((x) => x !== fn));
+  }
   once(method: string) {
     return new Promise<Record<string, unknown>>((res) => {
       const fn = (p: Record<string, unknown>) => {
@@ -84,11 +87,11 @@ const CURSOR = `(() => {
   const c = document.createElement('div');
   c.id = 'demo-cursor';
   c.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#0b0b0c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-  Object.assign(c.style, { position: 'fixed', left: (window.__cx ?? innerWidth * 0.6) + 'px', top: (window.__cy ?? innerHeight * 0.5) + 'px', zIndex: 2147483647, pointerEvents: 'none', transition: 'left .55s cubic-bezier(.4,0,.2,1), top .55s cubic-bezier(.4,0,.2,1)', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.35))' });
+  Object.assign(c.style, { position: 'fixed', left: (window.__cx ?? innerWidth * 0.6) + 'px', top: (window.__cy ?? innerHeight * 0.5) + 'px', zIndex: 2147483647, pointerEvents: 'none', filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.35))' });
   document.documentElement.appendChild(c);
 })()`;
 
-async function goto(path: string, settle = 1200) {
+async function goto(path: string, settle = 2000) {
   const loaded = cdp.once("Page.loadEventFired");
   await cdp.send("Page.navigate", { url: BASE + path });
   await loaded;
@@ -98,46 +101,92 @@ async function goto(path: string, settle = 1200) {
 
 /** Centre of the first element matching the selector (and, optionally, whose text equals/contains `text`). */
 async function locate(selector: string, text?: string, exact = false) {
-  const p = await js<{ x: number; y: number } | null>(`(async () => {
+  const p = await js<{ x: number; y: number; scrollTo?: number } | null>(`(async () => {
     // only elements actually on screen (e.g. the desktop and phone headers both have an account button)
     const all = [...document.querySelectorAll(${JSON.stringify(selector)})].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
     const t = ${JSON.stringify(text ?? null)};
     const el = t === null ? all[0] : all.find((e) => ${exact ? "e.textContent.trim() === t" : "e.textContent.includes(t)"});
     if (!el) return null;
     const r0 = el.getBoundingClientRect();
-    if (r0.top < 80 || r0.bottom > innerHeight - 40) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); await new Promise((r) => setTimeout(r, 700)); }
+    // scroll only for elements in the page flow that are off screen (fixed ones never move)
+    const fixed = getComputedStyle(el).position === 'fixed' || !!el.closest('header');
+    if (!fixed && (r0.top < 0 || r0.bottom > innerHeight - 20)) return { scrollTo: scrollY + r0.top + r0.height / 2 - innerHeight / 2 };
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   })()`);
   if (!p) throw new Error(`not found: ${selector} ${text ?? ""}`);
+  if (p.scrollTo !== undefined) {
+    await scrollTo(p.scrollTo, 300);
+    return locate(selector, text, exact);
+  }
   return p;
 }
 
-async function moveTo(x: number, y: number) {
-  await js(`(() => { window.__cx = ${x}; window.__cy = ${y}; const c = document.getElementById('demo-cursor'); if (c) { c.style.left = '${x - 4}px'; c.style.top = '${y - 3}px'; } })()`);
-  await sleep(650);
+/** Waits (up to `ms`) until the element exists — pages and AI answers can take a moment. */
+async function waitFor(selector: string, text?: string, exact = false, ms = 8000) {
+  const until = Date.now() + ms;
+  for (;;) {
+    try {
+      return await locate(selector, text, exact);
+    } catch (e) {
+      if (Date.now() > until) throw e;
+      await sleep(250);
+    }
+  }
+}
+
+/**
+ * Glides the drawn cursor to (x, y). Headless Chrome doesn't paint CSS transitions in between, so the
+ * cursor is moved in small steps (ease-in-out) and every step is a real repaint the recording picks up.
+ */
+async function moveTo(x: number, y: number, ms = 600) {
+  const steps = Math.max(6, Math.round(ms / 40));
+  const from = await js<{ x: number; y: number }>(`({ x: window.__cx ?? innerWidth * 0.6, y: window.__cy ?? innerHeight * 0.5 })`);
+  for (let i = 1; i <= steps; i++) {
+    const k = i / steps;
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    const cx = from.x + (x - from.x) * e;
+    const cy = from.y + (y - from.y) * e;
+    await js(`(() => { window.__cx = ${cx}; window.__cy = ${cy}; const c = document.getElementById('demo-cursor'); if (c) { c.style.left = '${cx - 4}px'; c.style.top = '${cy - 3}px'; } })()`);
+    await sleep(40);
+  }
+  await sleep(120);
+}
+
+/** A blue ripple at the click point, drawn frame by frame for the same reason. */
+async function ripple(x: number, y: number) {
+  await js(`(() => { const r = document.createElement('div'); r.id = 'demo-ripple'; Object.assign(r.style, { position: 'fixed', left: '${x - 18}px', top: '${y - 18}px', width: '36px', height: '36px', borderRadius: '50%', background: 'rgb(25,103,210)', opacity: '.4', zIndex: 2147483646, pointerEvents: 'none' }); document.body.appendChild(r); })()`);
+  for (let i = 1; i <= 8; i++) {
+    await js(`(() => { const r = document.getElementById('demo-ripple'); if (r) { r.style.transform = 'scale(${1 + i * 0.12})'; r.style.opacity = '${0.4 * (1 - i / 8)}'; } })()`);
+    await sleep(35);
+  }
+  await js(`document.getElementById('demo-ripple')?.remove()`);
 }
 
 async function click(selector: string, text?: string, exact = false) {
-  const { x, y } = await locate(selector, text, exact);
+  const { x, y } = await waitFor(selector, text, exact);
   await moveTo(x, y);
-  await js(`(() => { const r = document.createElement('div'); Object.assign(r.style, { position: 'fixed', left: '${x - 18}px', top: '${y - 18}px', width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(25,103,210,.35)', zIndex: 2147483646, pointerEvents: 'none', transition: 'transform .45s, opacity .45s' }); document.body.appendChild(r); requestAnimationFrame(() => { r.style.transform = 'scale(1.8)'; r.style.opacity = '0'; }); setTimeout(() => r.remove(), 500); })()`);
-  for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
-    await cdp.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
-  }
-  await sleep(250);
+  await js(`(() => {
+    const t = ${JSON.stringify(text ?? null)};
+    const el = [...document.querySelectorAll(${JSON.stringify(selector)})]
+      .filter((e) => e.getBoundingClientRect().width > 0)
+      .find((e) => t === null || ${exact ? "e.textContent.trim() === t" : "e.textContent.includes(t)"});
+    el?.focus();
+    el?.click();
+  })()`);
+  await ripple(x, y);
 }
 
 /** Same as click(), but fires the element's own click() — steadier for small header toggles on the phone layout. */
 async function tap(selector: string) {
-  const { x, y } = await locate(selector);
+  const { x, y } = await waitFor(selector);
   await moveTo(x, y);
-  await js(`(() => { const r = document.createElement('div'); Object.assign(r.style, { position: 'fixed', left: '${x - 18}px', top: '${y - 18}px', width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(25,103,210,.35)', zIndex: 2147483646, pointerEvents: 'none', transition: 'transform .45s, opacity .45s' }); document.body.appendChild(r); requestAnimationFrame(() => { r.style.transform = 'scale(1.8)'; r.style.opacity = '0'; }); setTimeout(() => r.remove(), 500); [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.getBoundingClientRect().width > 0)?.click(); })()`);
-  await sleep(250);
+  await js(`[...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.getBoundingClientRect().width > 0)?.click()`);
+  await ripple(x, y);
 }
 
 async function choose(selector: string, value: string) {
-  const { x, y } = await locate(selector);
+  const { x, y } = await waitFor(selector);
   await moveTo(x, y);
   await js(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await sleep(300);
@@ -150,9 +199,18 @@ async function typeSlow(text: string, delay = 55) {
   }
 }
 
+/** Scrolls the page in small eased steps (headless Chrome doesn't paint smooth-scroll frames in between). */
 async function scrollTo(y: number, wait = 900) {
-  await js(`window.scrollTo({ top: ${y}, behavior: 'smooth' })`);
-  await sleep(wait);
+  const from = await js<number>("window.scrollY");
+  const to = Math.max(0, Math.min(y, await js<number>("document.documentElement.scrollHeight - innerHeight")));
+  const steps = Math.max(6, Math.round(Math.abs(to - from) / 40));
+  for (let i = 1; i <= Math.min(steps, 24); i++) {
+    const k = i / Math.min(steps, 24);
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    await js(`window.scrollTo(0, ${from + (to - from) * e})`);
+    await sleep(35);
+  }
+  await sleep(Math.max(0, wait - 24 * 35));
 }
 
 // ---------- API mocks: sample answers instead of Sheet/Gemini ----------
@@ -184,22 +242,23 @@ async function mockApi() {
 
 // ---------- recording ----------
 type Frame = { t: number; jpg: Buffer };
-async function record(segment: () => Promise<void>): Promise<Frame[]> {
+async function record(segment: () => Promise<void>, maxWidth = 1600): Promise<Frame[]> {
+  // Screencast: Chrome pushes a frame on every repaint (far faster than one screenshot after another at 2x).
   const frames: Frame[] = [];
-  let on = true;
-  const loop = (async () => {
-    const start = Date.now();
-    while (on) {
-      const t0 = Date.now();
-      const { data } = await cdp.send<{ data: string }>("Page.captureScreenshot", { format: "jpeg", quality: 88 });
-      frames.push({ t: t0 - start, jpg: Buffer.from(data, "base64") });
-      const dt = Date.now() - t0;
-      if (dt < 1000 / FPS) await sleep(1000 / FPS - dt);
-    }
-  })();
+  const start = Date.now();
+  const onFrame = (p: Record<string, unknown>) => {
+    frames.push({ t: Date.now() - start, jpg: Buffer.from(String(p.data), "base64") });
+    cdp.send("Page.screencastFrameAck", { sessionId: p.sessionId }).catch(() => {});
+  };
+  cdp.on("Page.screencastFrame", onFrame);
+  // frames are rendered at 2x and scaled down by Chrome to the clip's final width: sharp, and small enough to stream
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 88, everyNthFrame: 1, maxWidth, maxHeight: 2000 });
+  await sleep(200);
   await segment();
-  on = false;
-  await loop;
+  await sleep(300);
+  await cdp.send("Page.stopScreencast");
+  cdp.off("Page.screencastFrame", onFrame);
+  if (process.env.DEBUG_FRAMES) console.log(`  raw frames: ${frames.length} in ${((Date.now() - start) / 1000).toFixed(1)}s`);
   return frames;
 }
 
@@ -215,17 +274,17 @@ function encode(name: string, segments: Frame[][], width: number) {
       writeFileSync(join(dir, `f${String(n++).padStart(5, "0")}.jpg`), frames[i].jpg);
     }
   }
-  const out = join("assets", `demo-${name}.gif`);
-  execFileSync(FFMPEG, [
-    "-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(dir, "f%05d.jpg"),
-    "-vf", `scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff:max_colors=256[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle`,
-    "-loop", "0", out,
-  ]);
+  const out = join("assets", `demo-${name}.webp`);
+  // animated WebP: full colour (no 256-colour palette like GIF), so small UI text stays sharp
+  const result = execFileSync(PYTHON, ["scripts/frames-to-webp.py", dir, out, String(width), String(1000 / FPS), "1500"], { encoding: "utf-8" });
   rmSync(dir, { recursive: true, force: true });
-  console.log(`${out}: ${n} frames (${(n / FPS).toFixed(1)}s)`);
+  console.log(result.trim(), `(${n} frames recorded)`);
 }
 
-const desktop = () => cdp.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+// 2x pixel density (frames 2880px wide → saved at 1600px, shown at ~900px), so small text stays crisp.
+// Under this override Chrome's synthetic mouse events miss their targets, so clicks are done inside the
+// page (element.click()) while the drawn cursor shows where they happen.
+const desktop = () => cdp.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: Number(process.env.DSF ?? 2), mobile: false });
 const phone = () => cdp.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 
 // ---------- the clips ----------
@@ -248,7 +307,7 @@ const CLIPS: Record<string, () => Promise<void>> = {
     const b = await record(async () => {
       await sleep(2600);
     });
-    encode("add", [a, b], 1100);
+    encode("add", [a, b], 1600);
   },
 
   async extension() {
@@ -268,7 +327,7 @@ const CLIPS: Record<string, () => Promise<void>> = {
       await sleep(4200);
       await scrollTo(380, 2200);
     });
-    encode("extension", [a, b], 1100);
+    encode("extension", [a, b], 1600);
   },
 
   async dashboard() {
@@ -291,7 +350,7 @@ const CLIPS: Record<string, () => Promise<void>> = {
       await sleep(1200);
       await scrollTo(0, 1200);
     });
-    encode("dashboard", [a], 1100);
+    encode("dashboard", [a], 1600);
   },
 
   async edit() {
@@ -310,7 +369,7 @@ const CLIPS: Record<string, () => Promise<void>> = {
       await click('button[type="submit"]', "บันทึก");
       await sleep(800);
     });
-    encode("edit", [a], 1100);
+    encode("edit", [a], 1600);
   },
 
   async mobile() {
@@ -326,7 +385,7 @@ const CLIPS: Record<string, () => Promise<void>> = {
       await tap('[aria-label="ปิดเมนู"]');
       await sleep(1200);
     });
-    encode("mobile", [a], 420);
+    encode("mobile", [a], 780);
   },
 };
 
@@ -348,7 +407,15 @@ async function main() {
     await mockApi();
     for (const name of wanted) {
       if (!CLIPS[name]) throw new Error(`unknown clip ${name}`);
-      await CLIPS[name]();
+      try {
+        await CLIPS[name]();
+      } catch (e) {
+        // keep what was on screen when a step failed, to see why
+        const { data } = await cdp.send<{ data: string }>("Page.captureScreenshot", { format: "png" });
+        writeFileSync(join(tmpdir(), `record-demos-failed-${name}.png`), Buffer.from(data, "base64"));
+        console.error(`clip "${name}" failed; screenshot: ${join(tmpdir(), `record-demos-failed-${name}.png`)}`);
+        throw e;
+      }
     }
   } finally {
     cdp?.close();

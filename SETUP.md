@@ -228,12 +228,12 @@ Screenshots and clips use the dev-only `/demo` pages (made-up companies, no real
 
 ```bash
 npm run dev                                 # in another terminal; set devIndicators: false in next.config.ts to hide the "N" button
-npx tsx scripts/record-demos.ts             # assets/demo-*.gif (real UI, API answered with sample data)
+npx tsx scripts/record-demos.ts             # assets/demo-*.webp (real UI at 2x, API answered with sample data)
 python scripts/make-flow-svg.py             # assets/architecture.svg
-python scripts/make-gifs.py <frames-dir>    # assets/flow-*.gif from /how-it-works?flow=…&step=… screenshots
+python scripts/make-animations.py <frames> # assets/flow-*.webp + tour.webp from /how-it-works?flow=…&step=… screenshots
 ```
 
-Requires Google Chrome and `ffmpeg` (and Pillow for the Python scripts).
+Requires Google Chrome and Python with Pillow.
 
 ## 7. Troubleshooting
 
