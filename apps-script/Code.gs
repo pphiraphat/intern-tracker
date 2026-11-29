@@ -8,7 +8,7 @@
  *    them to applications, asks Gemini what they mean and updates statuses. Gmail is only READ
  *    (appsscript.json limits the script to gmail.readonly): nothing is sent, moved, labelled or deleted.
  *
- * Setup (docs/setup/06-apps-script.md):
+ * Setup (SETUP.md § 4.2):
  *   Project Settings → Script Properties:
  *     SYNC_URL    = https://<your-app>.vercel.app      (no trailing slash)
  *     SYNC_SECRET = same value as SYNC_SECRET in Vercel

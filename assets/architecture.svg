@@ -1,0 +1,340 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 470" width="1140" height="470" role="img" aria-label="InternTracker architecture: animated data flow">
+<style>text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}</style>
+<rect width="1140" height="470" rx="28" fill="#f8fafd" stroke="#e3e5e8"/>
+<path d="M 334 102 C 396 102, 396 167, 458 167" fill="none" stroke="#e3e5e8" stroke-width="2"/>
+<path d="M 682 167 C 744 167, 744 82, 806 82" fill="none" stroke="#e3e5e8" stroke-width="2"/>
+<path d="M 806 82 C 744 82, 744 167, 682 167" fill="none" stroke="#e3e5e8" stroke-width="2"/>
+<path d="M 682 167 C 744 167, 744 222, 806 222" fill="none" stroke="#e3e5e8" stroke-width="2"/>
+<path d="M 682 167 C 744 167, 744 362, 806 362" fill="none" stroke="#e3e5e8" stroke-width="2"/>
+<path d="M 458 362 C 396 362, 396 362, 334 362" fill="none" stroke="#e3e5e8" stroke-width="2"/>
+<path d="M 570 330 L 570 199" fill="none" stroke="#e3e5e8" stroke-width="2"/>
+<path d="M 334 102 C 396 102, 396 167, 458 167" fill="none" stroke="#0b0b0c" stroke-width="3" stroke-dasharray="8 7" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.1419;0.1429;1"/></path>
+<circle r="9" fill="#1967d2" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.1419;0.1429;1"/>
+  <animateMotion dur="15.400000000000002s" repeatCount="indefinite" path="M 334 102 C 396 102, 396 167, 458 167" keyPoints="0;0;1;1" keyTimes="0;0.0000;0.1229;1" calcMode="linear"/></circle>
+<path d="M 682 167 C 744 167, 744 82, 806 82" fill="none" stroke="#0b0b0c" stroke-width="3" stroke-dasharray="8 7" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1429;0.1439;0.2847;0.2857;1"/></path>
+<circle r="9" fill="#1967d2" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1429;0.1439;0.2847;0.2857;1"/>
+  <animateMotion dur="15.400000000000002s" repeatCount="indefinite" path="M 682 167 C 744 167, 744 82, 806 82" keyPoints="0;0;1;1" keyTimes="0;0.1429;0.2657;1" calcMode="linear"/></circle>
+<path d="M 806 82 C 744 82, 744 167, 682 167" fill="none" stroke="#0b0b0c" stroke-width="3" stroke-dasharray="8 7" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2857;0.2867;0.4276;0.4286;1"/></path>
+<circle r="9" fill="#1967d2" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2857;0.2867;0.4276;0.4286;1"/>
+  <animateMotion dur="15.400000000000002s" repeatCount="indefinite" path="M 806 82 C 744 82, 744 167, 682 167" keyPoints="0;0;1;1" keyTimes="0;0.2857;0.4086;1" calcMode="linear"/></circle>
+<path d="M 682 167 C 744 167, 744 222, 806 222" fill="none" stroke="#0b0b0c" stroke-width="3" stroke-dasharray="8 7" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4286;0.4296;0.5704;0.5714;1"/></path>
+<circle r="9" fill="#1967d2" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4286;0.4296;0.5704;0.5714;1"/>
+  <animateMotion dur="15.400000000000002s" repeatCount="indefinite" path="M 682 167 C 744 167, 744 222, 806 222" keyPoints="0;0;1;1" keyTimes="0;0.4286;0.5514;1" calcMode="linear"/></circle>
+<path d="M 682 167 C 744 167, 744 362, 806 362" fill="none" stroke="#0b0b0c" stroke-width="3" stroke-dasharray="8 7" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5714;0.5724;0.7133;0.7143;1"/></path>
+<circle r="9" fill="#1967d2" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5714;0.5724;0.7133;0.7143;1"/>
+  <animateMotion dur="15.400000000000002s" repeatCount="indefinite" path="M 682 167 C 744 167, 744 362, 806 362" keyPoints="0;0;1;1" keyTimes="0;0.5714;0.6943;1" calcMode="linear"/></circle>
+<path d="M 458 362 C 396 362, 396 362, 334 362" fill="none" stroke="#0b0b0c" stroke-width="3" stroke-dasharray="8 7" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7143;0.7153;0.8561;0.8571;1"/></path>
+<circle r="9" fill="#1967d2" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7143;0.7153;0.8561;0.8571;1"/>
+  <animateMotion dur="15.400000000000002s" repeatCount="indefinite" path="M 458 362 C 396 362, 396 362, 334 362" keyPoints="0;0;1;1" keyTimes="0;0.7143;0.8371;1" calcMode="linear"/></circle>
+<path d="M 570 330 L 570 199" fill="none" stroke="#0b0b0c" stroke-width="3" stroke-dasharray="8 7" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.8571;0.8581;0.9990;1.0000;1"/></path>
+<circle r="9" fill="#1967d2" opacity="0">
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.8571;0.8581;0.9990;1.0000;1"/>
+  <animateMotion dur="15.400000000000002s" repeatCount="indefinite" path="M 570 330 L 570 199" keyPoints="0;0;1;1" keyTimes="0;0.8571;0.9800;1" calcMode="linear"/></circle>
+<rect x="110" y="70" width="224" height="64" rx="18" fill="#ffffff" stroke="#e3e5e8" stroke-width="2"/>
+<svg x="126" y="88" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0b0b0c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+<text x="166" y="98" font-size="17" font-weight="600" fill="#0b0b0c">You</text>
+<text x="166" y="118" font-size="12.5" fill="#5f6368">phone / laptop</text>
+<g opacity="0"><animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.1419;0.1429;1"/><rect x="110" y="70" width="224" height="64" rx="18" fill="#0b0b0c"/>
+<svg x="126" y="88" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+<text x="166" y="98" font-size="17" font-weight="600" fill="#ffffff">You</text>
+<text x="166" y="118" font-size="12.5" fill="#9aa0a6">phone / laptop</text></g>
+<rect x="110" y="200" width="224" height="64" rx="18" fill="#ffffff" stroke="#e3e5e8" stroke-width="2"/>
+<svg x="127" y="219" width="26" height="26" viewBox="0 0 256 256"><g>
+        <path d="M128.002654,199.216326 C167.337748,199.216326 199.224237,167.328341 199.224237,127.993248 C199.224237,88.658154 167.337748,56.7701695 128.002654,56.7701695 C88.66756,56.7701695 56.781071,88.658154 56.781071,127.993248 C56.781071,167.328341 88.66756,199.216326 128.002654,199.216326 Z" fill="#FFFFFF"></path>
+        <path d="M35.890016,92.996518 C30.576952,83.7939923 24.3316171,74.1352001 17.1540112,64.0201413 C5.91689083,83.47748 0,105.549915 0,128.020125 C0,150.490334 5.91420317,172.562769 17.1499797,192.020108 C28.3857563,211.477446 44.546676,227.635678 64.0067024,238.86608 C83.4667287,250.096481 105.541852,256.006653 128.010717,256.001571 C139.791711,239.477878 147.790451,227.56439 152.006937,220.261105 C160.105922,206.233028 170.580388,186.149338 183.430335,160.010037 L183.430335,159.995255 C177.81715,169.729972 169.739377,177.814463 160.010037,183.435711 C140.208035,194.876125 115.80601,194.879711 96.0006467,183.445118 C86.2698509,177.826524 78.189991,169.74481 72.5736292,160.012725 C55.1202938,127.463816 42.8924227,105.12508 35.890016,92.996518 Z" fill="#229342"></path>
+        <path d="M128.008029,255.995986 C150.476894,255.999935 172.550674,250.08573 192.009357,238.852641 C211.468039,227.619552 227.626271,211.459977 238.85936,191.999951 C250.091893,172.54016 256.003521,150.466219 256,127.99728 C255.995901,105.528414 250.076323,83.4559788 238.836515,63.9999839 C214.588793,61.6102423 196.693555,60.4153715 185.1508,60.4153715 C172.062912,60.4153715 153.012186,61.6102423 127.998622,63.9999839 L127.985184,64.0093907 C139.221488,64.0040515 150.261129,66.957349 159.993911,72.5722861 C169.727283,78.1881586 177.809087,86.2659308 183.428991,95.9966159 C194.866596,115.80088 194.866084,140.203566 183.427647,160.007349 L128.008029,255.995986 Z" fill="#FBC116"></path>
+        <path d="M128.002654,178.677204 C155.986605,178.677204 178.671827,155.99198 178.671827,128.006687 C178.671827,100.021392 155.986605,77.3375132 128.002654,77.3375132 C100.018703,77.3375132 77.333481,100.022736 77.333481,128.006687 C77.333481,155.990637 100.018703,178.677204 128.002654,178.677204 Z" fill="#1A73E8"></path>
+        <path d="M128.002654,64.0040154 L238.840546,64.0040154 C227.608801,44.543989 211.451913,28.3830694 191.993231,17.1472928 C172.535124,5.9122784 150.461968,-0.0017050572 127.993247,1.42108511e-14 C105.524382,1.42108511e-14 83.4519466,5.9182354 63.9959517,17.1566997 C44.5392458,28.3945112 28.3842362,44.5569363 17.1553551,64.0187975 L72.5749731,160.008693 L72.5897552,160.016756 C61.1454971,140.216334 61.1378125,115.813649 72.5695977,96.0060227 C78.1854702,86.2739938 86.2672739,78.1921901 95.997959,72.5749737 C105.728644,66.9577574 116.768221,63.9999839 128.005342,64.0026715 L128.002654,64.0040154 Z" fill="#E33B2E"></path>
+    </g></svg>
+<text x="166" y="228" font-size="17" font-weight="600" fill="#0b0b0c">Chrome extension</text>
+<text x="166" y="248" font-size="12.5" fill="#5f6368">one click on a posting</text>
+<g opacity="0"><animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0" keyTimes="0;1"/><rect x="110" y="200" width="224" height="64" rx="18" fill="#0b0b0c"/>
+<svg x="127" y="219" width="26" height="26" viewBox="0 0 256 256"><g>
+        <path d="M128.002654,199.216326 C167.337748,199.216326 199.224237,167.328341 199.224237,127.993248 C199.224237,88.658154 167.337748,56.7701695 128.002654,56.7701695 C88.66756,56.7701695 56.781071,88.658154 56.781071,127.993248 C56.781071,167.328341 88.66756,199.216326 128.002654,199.216326 Z" fill="#FFFFFF"></path>
+        <path d="M35.890016,92.996518 C30.576952,83.7939923 24.3316171,74.1352001 17.1540112,64.0201413 C5.91689083,83.47748 0,105.549915 0,128.020125 C0,150.490334 5.91420317,172.562769 17.1499797,192.020108 C28.3857563,211.477446 44.546676,227.635678 64.0067024,238.86608 C83.4667287,250.096481 105.541852,256.006653 128.010717,256.001571 C139.791711,239.477878 147.790451,227.56439 152.006937,220.261105 C160.105922,206.233028 170.580388,186.149338 183.430335,160.010037 L183.430335,159.995255 C177.81715,169.729972 169.739377,177.814463 160.010037,183.435711 C140.208035,194.876125 115.80601,194.879711 96.0006467,183.445118 C86.2698509,177.826524 78.189991,169.74481 72.5736292,160.012725 C55.1202938,127.463816 42.8924227,105.12508 35.890016,92.996518 Z" fill="#229342"></path>
+        <path d="M128.008029,255.995986 C150.476894,255.999935 172.550674,250.08573 192.009357,238.852641 C211.468039,227.619552 227.626271,211.459977 238.85936,191.999951 C250.091893,172.54016 256.003521,150.466219 256,127.99728 C255.995901,105.528414 250.076323,83.4559788 238.836515,63.9999839 C214.588793,61.6102423 196.693555,60.4153715 185.1508,60.4153715 C172.062912,60.4153715 153.012186,61.6102423 127.998622,63.9999839 L127.985184,64.0093907 C139.221488,64.0040515 150.261129,66.957349 159.993911,72.5722861 C169.727283,78.1881586 177.809087,86.2659308 183.428991,95.9966159 C194.866596,115.80088 194.866084,140.203566 183.427647,160.007349 L128.008029,255.995986 Z" fill="#FBC116"></path>
+        <path d="M128.002654,178.677204 C155.986605,178.677204 178.671827,155.99198 178.671827,128.006687 C178.671827,100.021392 155.986605,77.3375132 128.002654,77.3375132 C100.018703,77.3375132 77.333481,100.022736 77.333481,128.006687 C77.333481,155.990637 100.018703,178.677204 128.002654,178.677204 Z" fill="#1A73E8"></path>
+        <path d="M128.002654,64.0040154 L238.840546,64.0040154 C227.608801,44.543989 211.451913,28.3830694 191.993231,17.1472928 C172.535124,5.9122784 150.461968,-0.0017050572 127.993247,1.42108511e-14 C105.524382,1.42108511e-14 83.4519466,5.9182354 63.9959517,17.1566997 C44.5392458,28.3945112 28.3842362,44.5569363 17.1553551,64.0187975 L72.5749731,160.008693 L72.5897552,160.016756 C61.1454971,140.216334 61.1378125,115.813649 72.5695977,96.0060227 C78.1854702,86.2739938 86.2672739,78.1921901 95.997959,72.5749737 C105.728644,66.9577574 116.768221,63.9999839 128.005342,64.0026715 L128.002654,64.0040154 Z" fill="#E33B2E"></path>
+    </g></svg>
+<text x="166" y="228" font-size="17" font-weight="600" fill="#ffffff">Chrome extension</text>
+<text x="166" y="248" font-size="12.5" fill="#9aa0a6">one click on a posting</text></g>
+<rect x="110" y="330" width="224" height="64" rx="18" fill="#ffffff" stroke="#e3e5e8" stroke-width="2"/>
+<svg x="127" y="349" width="26" height="26" viewBox="0 49.4 512 399.42"><g fill="none" fill-rule="evenodd"><g fill-rule="nonzero"><path fill="#4285f4" d="M34.91 448.818h81.454V251L0 163.727V413.91c0 19.287 15.622 34.91 34.91 34.91z"/><path fill="#34a853" d="M395.636 448.818h81.455c19.287 0 34.909-15.622 34.909-34.909V163.727L395.636 251z"/><path fill="#fbbc04" d="M395.636 99.727V251L512 163.727v-46.545c0-43.142-49.25-67.782-83.782-41.891z"/></g><path fill="#ea4335" d="M116.364 251V99.727L256 204.455L395.636 99.727V251L256 355.727z"/><path fill="#c5221f" fill-rule="nonzero" d="M0 117.182v46.545L116.364 251V99.727L83.782 75.291C49.25 49.4 0 74.04 0 117.18z"/></g></svg>
+<text x="166" y="358" font-size="17" font-weight="600" fill="#0b0b0c">Gmail</text>
+<text x="166" y="378" font-size="12.5" fill="#5f6368">read-only</text>
+<g opacity="0"><animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7143;0.7153;0.8561;0.8571;1"/><rect x="110" y="330" width="224" height="64" rx="18" fill="#0b0b0c"/>
+<svg x="127" y="349" width="26" height="26" viewBox="0 49.4 512 399.42"><g fill="none" fill-rule="evenodd"><g fill-rule="nonzero"><path fill="#4285f4" d="M34.91 448.818h81.454V251L0 163.727V413.91c0 19.287 15.622 34.91 34.91 34.91z"/><path fill="#34a853" d="M395.636 448.818h81.455c19.287 0 34.909-15.622 34.909-34.909V163.727L395.636 251z"/><path fill="#fbbc04" d="M395.636 99.727V251L512 163.727v-46.545c0-43.142-49.25-67.782-83.782-41.891z"/></g><path fill="#ea4335" d="M116.364 251V99.727L256 204.455L395.636 99.727V251L256 355.727z"/><path fill="#c5221f" fill-rule="nonzero" d="M0 117.182v46.545L116.364 251V99.727L83.782 75.291C49.25 49.4 0 74.04 0 117.18z"/></g></svg>
+<text x="166" y="358" font-size="17" font-weight="600" fill="#ffffff">Gmail</text>
+<text x="166" y="378" font-size="12.5" fill="#9aa0a6">read-only</text></g>
+<rect x="458" y="135" width="224" height="64" rx="18" fill="#ffffff" stroke="#e3e5e8" stroke-width="2"/>
+<svg x="474" y="153" width="28" height="28" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#0b0b0c"/><g fill="#ffffff"><rect x="7" y="13.5" width="5" height="11.5" rx="1.2"/><path d="M7.7 7h16.6a1.2 1.2 0 0 1 1.2 1.2v2.6a1.2 1.2 0 0 1-1.2 1.2h-4.8v11.8a1.2 1.2 0 0 1-1.2 1.2h-2.6a1.2 1.2 0 0 1-1.2-1.2V12H7.7a1.2 1.2 0 0 1-1.2-1.2V8.2A1.2 1.2 0 0 1 7.7 7z"/></g></svg>
+<text x="514" y="163" font-size="17" font-weight="600" fill="#0b0b0c">InternTracker</text>
+<text x="514" y="183" font-size="12.5" fill="#5f6368">Next.js on Vercel</text>
+<g opacity="0"><animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0;1;1;0;0;1;1;0;0;1;1;0;0;1;1;0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.1419;0.1429;0.1429;0.1439;0.2847;0.2857;0.2857;0.2867;0.4276;0.4286;0.4286;0.4296;0.5704;0.5714;0.5714;0.5724;0.7133;0.7143;0.8571;0.8581;0.9990;1.0000;1"/><rect x="458" y="135" width="224" height="64" rx="18" fill="#0b0b0c"/>
+<svg x="474" y="153" width="28" height="28" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#ffffff"/><g fill="#0b0b0c"><rect x="7" y="13.5" width="5" height="11.5" rx="1.2"/><path d="M7.7 7h16.6a1.2 1.2 0 0 1 1.2 1.2v2.6a1.2 1.2 0 0 1-1.2 1.2h-4.8v11.8a1.2 1.2 0 0 1-1.2 1.2h-2.6a1.2 1.2 0 0 1-1.2-1.2V12H7.7a1.2 1.2 0 0 1-1.2-1.2V8.2A1.2 1.2 0 0 1 7.7 7z"/></g></svg>
+<text x="514" y="163" font-size="17" font-weight="600" fill="#ffffff">InternTracker</text>
+<text x="514" y="183" font-size="12.5" fill="#9aa0a6">Next.js on Vercel</text></g>
+<rect x="458" y="330" width="224" height="64" rx="18" fill="#ffffff" stroke="#e3e5e8" stroke-width="2"/>
+<svg x="475" y="349" width="26" height="26" viewBox="0 0 32 32"><path fill="#f44336" d="M6.053 20.055H21.21a3.01 3.01 0 0 1 3.049 2.966a3.01 3.01 0 0 1-3.049 2.966H6.053a3.01 3.01 0 0 1-3.049-2.966a3.01 3.01 0 0 1 3.049-2.966"/><path fill="#ffc107" d="M19.44 25.433L7.179 16.765a2.914 2.914 0 0 1-.674-4.143a3.104 3.104 0 0 1 4.258-.656l12.263 8.668a2.914 2.914 0 0 1 .674 4.143a3.104 3.104 0 0 1-4.258.656Z"/><path fill="#43a047" d="m19.489 8.05l4.683 14.026a2.95 2.95 0 0 1-1.957 3.737a3.067 3.067 0 0 1-3.841-1.904L13.69 9.884a2.95 2.95 0 0 1 1.957-3.738a3.067 3.067 0 0 1 3.842 1.905Z"/><path fill="#448aff" d="M18.363 22.076L23.047 8.05a3.067 3.067 0 0 1 3.841-1.904a2.95 2.95 0 0 1 1.958 3.737L24.162 23.91a3.067 3.067 0 0 1-3.842 1.904a2.95 2.95 0 0 1-1.957-3.737Z"/></svg>
+<text x="514" y="358" font-size="17" font-weight="600" fill="#0b0b0c">Apps Script</text>
+<text x="514" y="378" font-size="12.5" fill="#5f6368">inside the Sheet</text>
+<g opacity="0"><animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;0.7143;0.7153;0.8561;0.8571;0.8571;0.8581;0.9990;1.0000;1"/><rect x="458" y="330" width="224" height="64" rx="18" fill="#0b0b0c"/>
+<svg x="475" y="349" width="26" height="26" viewBox="0 0 32 32"><path fill="#f44336" d="M6.053 20.055H21.21a3.01 3.01 0 0 1 3.049 2.966a3.01 3.01 0 0 1-3.049 2.966H6.053a3.01 3.01 0 0 1-3.049-2.966a3.01 3.01 0 0 1 3.049-2.966"/><path fill="#ffc107" d="M19.44 25.433L7.179 16.765a2.914 2.914 0 0 1-.674-4.143a3.104 3.104 0 0 1 4.258-.656l12.263 8.668a2.914 2.914 0 0 1 .674 4.143a3.104 3.104 0 0 1-4.258.656Z"/><path fill="#43a047" d="m19.489 8.05l4.683 14.026a2.95 2.95 0 0 1-1.957 3.737a3.067 3.067 0 0 1-3.841-1.904L13.69 9.884a2.95 2.95 0 0 1 1.957-3.738a3.067 3.067 0 0 1 3.842 1.905Z"/><path fill="#448aff" d="M18.363 22.076L23.047 8.05a3.067 3.067 0 0 1 3.841-1.904a2.95 2.95 0 0 1 1.958 3.737L24.162 23.91a3.067 3.067 0 0 1-3.842 1.904a2.95 2.95 0 0 1-1.957-3.737Z"/></svg>
+<text x="514" y="358" font-size="17" font-weight="600" fill="#ffffff">Apps Script</text>
+<text x="514" y="378" font-size="12.5" fill="#9aa0a6">inside the Sheet</text></g>
+<rect x="806" y="50" width="224" height="64" rx="18" fill="#ffffff" stroke="#e3e5e8" stroke-width="2"/>
+<svg x="823" y="69" width="26" height="26" viewBox="0 0 256 256"><defs>
+        <filter id="gemini-filter0_f_10859_4895" x="-19.8236" y="13.1523" width="39.2739" height="43.2171" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="2.45965" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-filter1_f_10859_4895" x="-15.001" y="-40.257" width="84.8677" height="85.6878" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="11.8911" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-filter2_f_10859_4895" x="-20.7758" y="11.9273" width="79.454" height="90.9166" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="10.1086" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-filter3_f_10859_4895" x="-20.7758" y="11.9273" width="79.454" height="90.9166" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="10.1086" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-filter4_f_10859_4895" x="-19.8449" y="15.459" width="79.7306" height="81.5048" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="10.1086" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-filter5_f_10859_4895" x="29.8324" y="-11.5524" width="75.1172" height="73.7582" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="9.60613" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-filter6_f_10859_4895" x="-38.5827" y="-16.2526" width="78.1352" height="78.7578" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="8.70591" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-filter7_f_10859_4895" x="8.1068" y="-5.96578" width="78.877" height="77.5394" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="7.77473" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-filter8_f_10859_4895" x="13.5873" y="-18.4881" width="56.2718" height="51.8102" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="6.95694" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-filter9_f_10859_4895" x="-15.5259" y="-31.297" width="70.8565" height="69.3059" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="5.87598" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-filter10_f_10859_4895" x="-14.1676" y="20.9644" width="55.5015" height="51.5714" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="7.27253" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <linearGradient id="gemini-paint0_linear_10859_4895" x1="18.4474" y1="43.4202" x2="52.1528" y2="15.0035" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#4893FC"/>
+          <stop offset="0.27" stop-color="#4893FC"/>
+          <stop offset="0.777" stop-color="#969DFF"/>
+          <stop offset="1" stop-color="#BD99FE"/>
+        </linearGradient>
+    </defs>
+    <g>
+        <path d="M 228.265 114.441 C 208.544 105.951 191.291 94.307 176.489 79.514 C 161.697 64.725 150.053 47.458 141.559 27.735 C 138.302 20.174 135.684 12.411 133.675 4.44 C 133.02 1.836 130.686 0 127.999 0 C 125.318 0 122.978 1.836 122.325 4.44 C 120.318 12.411 117.7 20.17 114.443 27.735 C 105.949 47.458 94.302 64.725 79.514 79.514 C 64.72 94.307 47.456 105.951 27.735 114.441 C 20.172 117.7 12.406 120.318 4.438 122.33 C 1.834 122.982 0 125.32 0 127.999 C 0 130.689 1.834 133.022 4.438 133.677 C 12.406 135.684 20.169 138.306 27.735 141.563 C 47.456 150.053 64.713 161.702 79.514 176.493 C 94.309 191.282 105.949 208.548 114.443 228.267 C 117.7 235.828 120.318 243.598 122.325 251.564 C 122.978 254.171 125.318 256 127.999 256 C 130.686 256 133.02 254.171 133.675 251.564 C 135.684 243.598 138.302 235.836 141.559 228.267 C 150.053 208.548 161.697 191.289 176.489 176.493 C 191.282 161.702 208.544 150.053 228.265 141.563 C 235.828 138.306 243.596 135.684 251.562 133.677 C 254.166 133.022 256 130.689 256 127.999 C 256 125.32 254.166 122.982 251.562 122.33 C 243.596 120.318 235.836 117.7 228.265 114.441 Z" fill="white" style=""/>
+        <g filter="url(#gemini-filter0_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <ellipse cx="14.4072" cy="16.9504" rx="14.4072" ry="16.9504" transform="matrix(0.942341 0.334654 -0.334652 0.942342 -8.09058 13.9664)" fill="#FFE432"/>
+        </g>
+        <g filter="url(#gemini-filter1_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <ellipse cx="27.4329" cy="2.5869" rx="18.6516" ry="19.0617" fill="#FC413D"/>
+        </g>
+        <g filter="url(#gemini-filter2_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <ellipse cx="18.9512" cy="57.3856" rx="19.4934" ry="25.2529" transform="rotate(-2.79865 18.9512 57.3856)" fill="#00B95C"/>
+        </g>
+        <g filter="url(#gemini-filter3_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <ellipse cx="18.9512" cy="57.3856" rx="19.4934" ry="25.2529" transform="rotate(-2.79865 18.9512 57.3856)" fill="#00B95C"/>
+        </g>
+        <g filter="url(#gemini-filter4_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <ellipse cx="20.0204" cy="56.2114" rx="19.1065" ry="21.0345" transform="rotate(-31.3178 20.0204 56.2114)" fill="#00B95C"/>
+        </g>
+        <g filter="url(#gemini-filter5_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <ellipse cx="67.391" cy="25.3267" rx="18.3463" ry="17.6668" fill="#3186FF"/>
+        </g>
+        <g filter="url(#gemini-filter6_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <ellipse cx="21.222" cy="22.3842" rx="21.222" ry="22.3842" transform="matrix(0.795985 0.605316 -0.605314 0.795987 -2.85815 -7.53723)" fill="#FBBC04"/>
+        </g>
+        <g filter="url(#gemini-filter7_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <ellipse cx="24.4687" cy="22.6039" rx="24.4687" ry="22.6039" transform="matrix(0.824033 0.566542 -0.566539 0.824035 40.1882 0.315002)" fill="#3186FF"/>
+        </g>
+        <g filter="url(#gemini-filter8_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <path d="M54.9838 -2.33625C57.8168 1.51558 54.1765 9.00477 46.8529 14.3913C39.5293 19.7779 31.2957 21.022 28.4627 17.1702C25.6296 13.3184 29.27 5.82919 36.5935 0.442635C43.9171 -4.94392 52.1507 -6.18807 54.9838 -2.33625Z" fill="#749BFF"/>
+        </g>
+        <g filter="url(#gemini-filter9_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <ellipse cx="19.9023" cy="3.35597" rx="27.9712" ry="17.3877" transform="rotate(-42.848 19.9023 3.35597)" fill="#FC413D"/>
+        </g>
+        <g filter="url(#gemini-filter10_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-mask0_10859_4895)">
+          <ellipse cx="13.5831" cy="46.7501" rx="14.9887" ry="8.71667" transform="rotate(35.592 13.5831 46.7501)" fill="#FFEE48"/>
+        </g>
+        <mask id="gemini-mask0_10859_4895" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="65" height="65">
+          <path d="M32.4473 0C33.1278 0 33.7197 0.464783 33.8857 1.125C34.3947 3.14441 35.0586 5.11414 35.8848 7.03027C38.0369 12.0299 40.99 16.406 44.7393 20.1553C48.4903 23.9045 52.8647 26.8576 57.8643 29.0098C59.7821 29.8359 61.7502 30.4998 63.7695 31.0088C64.4297 31.1748 64.8944 31.7668 64.8945 32.4473C64.8945 33.1278 64.4298 33.7198 63.7695 33.8857C61.7502 34.3947 59.7803 35.0586 57.8643 35.8848C52.8646 38.037 48.4885 40.99 44.7393 44.7393C40.99 48.4904 38.037 52.8646 35.8848 57.8643C35.0586 59.7822 34.3947 61.7502 33.8857 63.7695C33.7198 64.4298 33.1278 64.8945 32.4473 64.8945C31.7668 64.8944 31.1748 64.4297 31.0088 63.7695C30.4998 61.7502 29.8359 59.7803 29.0098 57.8643C26.8576 52.8647 23.9063 48.4885 20.1553 44.7393C16.4041 40.99 12.0299 38.0369 7.03027 35.8848C5.1123 35.0586 3.14441 34.3947 1.125 33.8857C0.464783 33.7197 0 33.1278 0 32.4473C8.67651e-05 31.7668 0.464826 31.1748 1.125 31.0088C3.14442 30.4998 5.11413 29.836 7.03027 29.0098C12.03 26.8575 16.406 23.9046 20.1553 20.1553C23.9046 16.406 26.8575 12.03 29.0098 7.03027C29.836 5.11229 30.4998 3.14442 31.0088 1.125C31.1748 0.464826 31.7668 8.67651e-05 32.4473 0Z" fill="black"/>
+          <path d="M32.4473 0C33.1278 0 33.7197 0.464783 33.8857 1.125C34.3947 3.14441 35.0586 5.11414 35.8848 7.03027C38.0369 12.0299 40.99 16.406 44.7393 20.1553C48.4903 23.9045 52.8647 26.8576 57.8643 29.0098C59.7821 29.8359 61.7502 30.4998 63.7695 31.0088C64.4297 31.1748 64.8944 31.7668 64.8945 32.4473C64.8945 33.1278 64.4298 33.7198 63.7695 33.8857C61.7502 34.3947 59.7803 35.0586 57.8643 35.8848C52.8646 38.037 48.4885 40.99 44.7393 44.7393C40.99 48.4904 38.037 52.8646 35.8848 57.8643C35.0586 59.7822 34.3947 61.7502 33.8857 63.7695C33.7198 64.4298 33.1278 64.8945 32.4473 64.8945C31.7668 64.8944 31.1748 64.4297 31.0088 63.7695C30.4998 61.7502 29.8359 59.7803 29.0098 57.8643C26.8576 52.8647 23.9063 48.4885 20.1553 44.7393C16.4041 40.99 12.0299 38.0369 7.03027 35.8848C5.1123 35.0586 3.14441 34.3947 1.125 33.8857C0.464783 33.7197 0 33.1278 0 32.4473C8.67651e-05 31.7668 0.464826 31.1748 1.125 31.0088C3.14442 30.4998 5.11413 29.836 7.03027 29.0098C12.03 26.8575 16.406 23.9046 20.1553 20.1553C23.9046 16.406 26.8575 12.03 29.0098 7.03027C29.836 5.11229 30.4998 3.14442 31.0088 1.125C31.1748 0.464826 31.7668 8.67651e-05 32.4473 0Z" fill="url(#gemini-paint0_linear_10859_4895)"/>
+        </mask>
+    </g></svg>
+<text x="862" y="78" font-size="17" font-weight="600" fill="#0b0b0c">Gemini</text>
+<text x="862" y="98" font-size="12.5" fill="#5f6368">AI extraction</text>
+<g opacity="0"><animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;0.1429;0.1439;0.2847;0.2857;0.2857;0.2867;0.4276;0.4286;1"/><rect x="806" y="50" width="224" height="64" rx="18" fill="#0b0b0c"/>
+<svg x="823" y="69" width="26" height="26" viewBox="0 0 256 256"><defs>
+        <filter id="gemini-on-filter0_f_10859_4895" x="-19.8236" y="13.1523" width="39.2739" height="43.2171" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="2.45965" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-on-filter1_f_10859_4895" x="-15.001" y="-40.257" width="84.8677" height="85.6878" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="11.8911" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-on-filter2_f_10859_4895" x="-20.7758" y="11.9273" width="79.454" height="90.9166" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="10.1086" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-on-filter3_f_10859_4895" x="-20.7758" y="11.9273" width="79.454" height="90.9166" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="10.1086" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-on-filter4_f_10859_4895" x="-19.8449" y="15.459" width="79.7306" height="81.5048" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="10.1086" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-on-filter5_f_10859_4895" x="29.8324" y="-11.5524" width="75.1172" height="73.7582" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="9.60613" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-on-filter6_f_10859_4895" x="-38.5827" y="-16.2526" width="78.1352" height="78.7578" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="8.70591" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-on-filter7_f_10859_4895" x="8.1068" y="-5.96578" width="78.877" height="77.5394" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="7.77473" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-on-filter8_f_10859_4895" x="13.5873" y="-18.4881" width="56.2718" height="51.8102" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="6.95694" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-on-filter9_f_10859_4895" x="-15.5259" y="-31.297" width="70.8565" height="69.3059" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="5.87598" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <filter id="gemini-on-filter10_f_10859_4895" x="-14.1676" y="20.9644" width="55.5015" height="51.5714" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+          <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+          <feGaussianBlur stdDeviation="7.27253" result="effect1_foregroundBlur_10859_4895"/>
+        </filter>
+        <linearGradient id="gemini-on-paint0_linear_10859_4895" x1="18.4474" y1="43.4202" x2="52.1528" y2="15.0035" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#4893FC"/>
+          <stop offset="0.27" stop-color="#4893FC"/>
+          <stop offset="0.777" stop-color="#969DFF"/>
+          <stop offset="1" stop-color="#BD99FE"/>
+        </linearGradient>
+    </defs>
+    <g>
+        <path d="M 228.265 114.441 C 208.544 105.951 191.291 94.307 176.489 79.514 C 161.697 64.725 150.053 47.458 141.559 27.735 C 138.302 20.174 135.684 12.411 133.675 4.44 C 133.02 1.836 130.686 0 127.999 0 C 125.318 0 122.978 1.836 122.325 4.44 C 120.318 12.411 117.7 20.17 114.443 27.735 C 105.949 47.458 94.302 64.725 79.514 79.514 C 64.72 94.307 47.456 105.951 27.735 114.441 C 20.172 117.7 12.406 120.318 4.438 122.33 C 1.834 122.982 0 125.32 0 127.999 C 0 130.689 1.834 133.022 4.438 133.677 C 12.406 135.684 20.169 138.306 27.735 141.563 C 47.456 150.053 64.713 161.702 79.514 176.493 C 94.309 191.282 105.949 208.548 114.443 228.267 C 117.7 235.828 120.318 243.598 122.325 251.564 C 122.978 254.171 125.318 256 127.999 256 C 130.686 256 133.02 254.171 133.675 251.564 C 135.684 243.598 138.302 235.836 141.559 228.267 C 150.053 208.548 161.697 191.289 176.489 176.493 C 191.282 161.702 208.544 150.053 228.265 141.563 C 235.828 138.306 243.596 135.684 251.562 133.677 C 254.166 133.022 256 130.689 256 127.999 C 256 125.32 254.166 122.982 251.562 122.33 C 243.596 120.318 235.836 117.7 228.265 114.441 Z" fill="white" style=""/>
+        <g filter="url(#gemini-on-filter0_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <ellipse cx="14.4072" cy="16.9504" rx="14.4072" ry="16.9504" transform="matrix(0.942341 0.334654 -0.334652 0.942342 -8.09058 13.9664)" fill="#FFE432"/>
+        </g>
+        <g filter="url(#gemini-on-filter1_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <ellipse cx="27.4329" cy="2.5869" rx="18.6516" ry="19.0617" fill="#FC413D"/>
+        </g>
+        <g filter="url(#gemini-on-filter2_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <ellipse cx="18.9512" cy="57.3856" rx="19.4934" ry="25.2529" transform="rotate(-2.79865 18.9512 57.3856)" fill="#00B95C"/>
+        </g>
+        <g filter="url(#gemini-on-filter3_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <ellipse cx="18.9512" cy="57.3856" rx="19.4934" ry="25.2529" transform="rotate(-2.79865 18.9512 57.3856)" fill="#00B95C"/>
+        </g>
+        <g filter="url(#gemini-on-filter4_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <ellipse cx="20.0204" cy="56.2114" rx="19.1065" ry="21.0345" transform="rotate(-31.3178 20.0204 56.2114)" fill="#00B95C"/>
+        </g>
+        <g filter="url(#gemini-on-filter5_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <ellipse cx="67.391" cy="25.3267" rx="18.3463" ry="17.6668" fill="#3186FF"/>
+        </g>
+        <g filter="url(#gemini-on-filter6_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <ellipse cx="21.222" cy="22.3842" rx="21.222" ry="22.3842" transform="matrix(0.795985 0.605316 -0.605314 0.795987 -2.85815 -7.53723)" fill="#FBBC04"/>
+        </g>
+        <g filter="url(#gemini-on-filter7_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <ellipse cx="24.4687" cy="22.6039" rx="24.4687" ry="22.6039" transform="matrix(0.824033 0.566542 -0.566539 0.824035 40.1882 0.315002)" fill="#3186FF"/>
+        </g>
+        <g filter="url(#gemini-on-filter8_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <path d="M54.9838 -2.33625C57.8168 1.51558 54.1765 9.00477 46.8529 14.3913C39.5293 19.7779 31.2957 21.022 28.4627 17.1702C25.6296 13.3184 29.27 5.82919 36.5935 0.442635C43.9171 -4.94392 52.1507 -6.18807 54.9838 -2.33625Z" fill="#749BFF"/>
+        </g>
+        <g filter="url(#gemini-on-filter9_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <ellipse cx="19.9023" cy="3.35597" rx="27.9712" ry="17.3877" transform="rotate(-42.848 19.9023 3.35597)" fill="#FC413D"/>
+        </g>
+        <g filter="url(#gemini-on-filter10_f_10859_4895)" transform="matrix(3.9436, 0, 0, 3.9436, -0.101332, -0.048709)" mask="url(#gemini-on-mask0_10859_4895)">
+          <ellipse cx="13.5831" cy="46.7501" rx="14.9887" ry="8.71667" transform="rotate(35.592 13.5831 46.7501)" fill="#FFEE48"/>
+        </g>
+        <mask id="gemini-on-mask0_10859_4895" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="65" height="65">
+          <path d="M32.4473 0C33.1278 0 33.7197 0.464783 33.8857 1.125C34.3947 3.14441 35.0586 5.11414 35.8848 7.03027C38.0369 12.0299 40.99 16.406 44.7393 20.1553C48.4903 23.9045 52.8647 26.8576 57.8643 29.0098C59.7821 29.8359 61.7502 30.4998 63.7695 31.0088C64.4297 31.1748 64.8944 31.7668 64.8945 32.4473C64.8945 33.1278 64.4298 33.7198 63.7695 33.8857C61.7502 34.3947 59.7803 35.0586 57.8643 35.8848C52.8646 38.037 48.4885 40.99 44.7393 44.7393C40.99 48.4904 38.037 52.8646 35.8848 57.8643C35.0586 59.7822 34.3947 61.7502 33.8857 63.7695C33.7198 64.4298 33.1278 64.8945 32.4473 64.8945C31.7668 64.8944 31.1748 64.4297 31.0088 63.7695C30.4998 61.7502 29.8359 59.7803 29.0098 57.8643C26.8576 52.8647 23.9063 48.4885 20.1553 44.7393C16.4041 40.99 12.0299 38.0369 7.03027 35.8848C5.1123 35.0586 3.14441 34.3947 1.125 33.8857C0.464783 33.7197 0 33.1278 0 32.4473C8.67651e-05 31.7668 0.464826 31.1748 1.125 31.0088C3.14442 30.4998 5.11413 29.836 7.03027 29.0098C12.03 26.8575 16.406 23.9046 20.1553 20.1553C23.9046 16.406 26.8575 12.03 29.0098 7.03027C29.836 5.11229 30.4998 3.14442 31.0088 1.125C31.1748 0.464826 31.7668 8.67651e-05 32.4473 0Z" fill="black"/>
+          <path d="M32.4473 0C33.1278 0 33.7197 0.464783 33.8857 1.125C34.3947 3.14441 35.0586 5.11414 35.8848 7.03027C38.0369 12.0299 40.99 16.406 44.7393 20.1553C48.4903 23.9045 52.8647 26.8576 57.8643 29.0098C59.7821 29.8359 61.7502 30.4998 63.7695 31.0088C64.4297 31.1748 64.8944 31.7668 64.8945 32.4473C64.8945 33.1278 64.4298 33.7198 63.7695 33.8857C61.7502 34.3947 59.7803 35.0586 57.8643 35.8848C52.8646 38.037 48.4885 40.99 44.7393 44.7393C40.99 48.4904 38.037 52.8646 35.8848 57.8643C35.0586 59.7822 34.3947 61.7502 33.8857 63.7695C33.7198 64.4298 33.1278 64.8945 32.4473 64.8945C31.7668 64.8944 31.1748 64.4297 31.0088 63.7695C30.4998 61.7502 29.8359 59.7803 29.0098 57.8643C26.8576 52.8647 23.9063 48.4885 20.1553 44.7393C16.4041 40.99 12.0299 38.0369 7.03027 35.8848C5.1123 35.0586 3.14441 34.3947 1.125 33.8857C0.464783 33.7197 0 33.1278 0 32.4473C8.67651e-05 31.7668 0.464826 31.1748 1.125 31.0088C3.14442 30.4998 5.11413 29.836 7.03027 29.0098C12.03 26.8575 16.406 23.9046 20.1553 20.1553C23.9046 16.406 26.8575 12.03 29.0098 7.03027C29.836 5.11229 30.4998 3.14442 31.0088 1.125C31.1748 0.464826 31.7668 8.67651e-05 32.4473 0Z" fill="url(#gemini-on-paint0_linear_10859_4895)"/>
+        </mask>
+    </g></svg>
+<text x="862" y="78" font-size="17" font-weight="600" fill="#ffffff">Gemini</text>
+<text x="862" y="98" font-size="12.5" fill="#9aa0a6">AI extraction</text></g>
+<rect x="806" y="190" width="224" height="64" rx="18" fill="#ffffff" stroke="#e3e5e8" stroke-width="2"/>
+<svg x="823" y="209" width="26" height="26" viewBox="0 0 74 100"><defs><path id="sheet-SVGIGBbGcaJ" fill="#fff" d="M45.398 1.43H7.867c-3.643 0-6.623 2.98-6.623 6.624v83.893c0 3.642 2.98 6.623 6.623 6.623h57.4c3.643 0 6.624-2.98 6.624-6.623V27.923z"/></defs><mask id="sheet-SVGeu8TmevZ" width="71" height="98" x="1" y="1" maskUnits="userSpaceOnUse" style="mask-type:alpha"><use href="#sheet-SVGIGBbGcaJ"/></mask><g fill="none"><g mask="url(#sheet-SVGeu8TmevZ)"><path fill="#0f9d58" d="M45.398 1.43H7.867c-3.643 0-6.623 2.98-6.623 6.624v83.893c0 3.642 2.98 6.623 6.623 6.623h57.4c3.643 0 6.624-2.98 6.624-6.623V27.923L56.436 16.884z"/></g><g mask="url(#sheet-SVGeu8TmevZ)"><path fill="#f1f1f1" d="M18.905 48.896v32.012H54.23V48.896zM34.36 76.493H23.321v-5.52h11.038zm0-8.831H23.321v-5.52h11.038zm0-8.831H23.321v-5.52h11.038zm15.454 17.662H38.775v-5.52h11.038zm0-8.831H38.775v-5.52h11.038zm0-8.831H38.775v-5.52h11.038z"/></g><g mask="url(#sheet-SVGeu8TmevZ)"><path fill="url(#sheet-SVGoPMCPXuN)" d="m47.335 25.986l24.556 24.55V27.922z"/></g><g mask="url(#sheet-SVGeu8TmevZ)"><path fill="#87ceac" d="M45.398 1.43V21.3a6.62 6.62 0 0 0 6.623 6.623h19.87z"/></g><g mask="url(#sheet-SVGeu8TmevZ)"><path fill="#fff" fill-opacity=".2" d="M7.867 1.43c-3.643 0-6.623 2.98-6.623 6.624v.551c0-3.642 2.98-6.623 6.623-6.623h37.531V1.43z"/></g><g mask="url(#sheet-SVGeu8TmevZ)"><path fill="#263238" fill-opacity=".2" d="M65.267 98.018h-57.4c-3.643 0-6.623-2.98-6.623-6.623v.552c0 3.642 2.98 6.623 6.623 6.623h57.4c3.643 0 6.624-2.98 6.624-6.623v-.552c0 3.642-2.98 6.623-6.624 6.623"/></g><g mask="url(#sheet-SVGeu8TmevZ)"><path fill="#263238" fill-opacity=".1" d="M52.021 27.923a6.62 6.62 0 0 1-6.623-6.623v.552a6.62 6.62 0 0 0 6.623 6.623h19.87v-.552z"/></g><path fill="url(#sheet-SVGXgG8ibSI)" d="M45.398 1.43H7.867c-3.643 0-6.623 2.98-6.623 6.624v83.893c0 3.642 2.98 6.623 6.623 6.623h57.4c3.643 0 6.624-2.98 6.624-6.623V27.923z"/><defs><radialGradient id="sheet-SVGXgG8ibSI" cx="0" cy="0" r="1" gradientTransform="translate(3.482 3.361)scale(113.917)" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="sheet-SVGoPMCPXuN" x1="59.614" x2="59.614" y1="28.093" y2="50.539" gradientUnits="userSpaceOnUse"><stop stop-color="#263238" stop-opacity=".2"/><stop offset="1" stop-color="#263238" stop-opacity=".02"/></linearGradient></defs></g></svg>
+<text x="862" y="218" font-size="17" font-weight="600" fill="#0b0b0c">Google Sheet</text>
+<text x="862" y="238" font-size="12.5" fill="#5f6368">the database</text>
+<g opacity="0"><animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4286;0.4296;0.5704;0.5714;1"/><rect x="806" y="190" width="224" height="64" rx="18" fill="#0b0b0c"/>
+<svg x="823" y="209" width="26" height="26" viewBox="0 0 74 100"><defs><path id="sheet-on-SVGIGBbGcaJ" fill="#fff" d="M45.398 1.43H7.867c-3.643 0-6.623 2.98-6.623 6.624v83.893c0 3.642 2.98 6.623 6.623 6.623h57.4c3.643 0 6.624-2.98 6.624-6.623V27.923z"/></defs><mask id="sheet-on-SVGeu8TmevZ" width="71" height="98" x="1" y="1" maskUnits="userSpaceOnUse" style="mask-type:alpha"><use href="#sheet-on-SVGIGBbGcaJ"/></mask><g fill="none"><g mask="url(#sheet-on-SVGeu8TmevZ)"><path fill="#0f9d58" d="M45.398 1.43H7.867c-3.643 0-6.623 2.98-6.623 6.624v83.893c0 3.642 2.98 6.623 6.623 6.623h57.4c3.643 0 6.624-2.98 6.624-6.623V27.923L56.436 16.884z"/></g><g mask="url(#sheet-on-SVGeu8TmevZ)"><path fill="#f1f1f1" d="M18.905 48.896v32.012H54.23V48.896zM34.36 76.493H23.321v-5.52h11.038zm0-8.831H23.321v-5.52h11.038zm0-8.831H23.321v-5.52h11.038zm15.454 17.662H38.775v-5.52h11.038zm0-8.831H38.775v-5.52h11.038zm0-8.831H38.775v-5.52h11.038z"/></g><g mask="url(#sheet-on-SVGeu8TmevZ)"><path fill="url(#sheet-on-SVGoPMCPXuN)" d="m47.335 25.986l24.556 24.55V27.922z"/></g><g mask="url(#sheet-on-SVGeu8TmevZ)"><path fill="#87ceac" d="M45.398 1.43V21.3a6.62 6.62 0 0 0 6.623 6.623h19.87z"/></g><g mask="url(#sheet-on-SVGeu8TmevZ)"><path fill="#fff" fill-opacity=".2" d="M7.867 1.43c-3.643 0-6.623 2.98-6.623 6.624v.551c0-3.642 2.98-6.623 6.623-6.623h37.531V1.43z"/></g><g mask="url(#sheet-on-SVGeu8TmevZ)"><path fill="#263238" fill-opacity=".2" d="M65.267 98.018h-57.4c-3.643 0-6.623-2.98-6.623-6.623v.552c0 3.642 2.98 6.623 6.623 6.623h57.4c3.643 0 6.624-2.98 6.624-6.623v-.552c0 3.642-2.98 6.623-6.624 6.623"/></g><g mask="url(#sheet-on-SVGeu8TmevZ)"><path fill="#263238" fill-opacity=".1" d="M52.021 27.923a6.62 6.62 0 0 1-6.623-6.623v.552a6.62 6.62 0 0 0 6.623 6.623h19.87v-.552z"/></g><path fill="url(#sheet-on-SVGXgG8ibSI)" d="M45.398 1.43H7.867c-3.643 0-6.623 2.98-6.623 6.624v83.893c0 3.642 2.98 6.623 6.623 6.623h57.4c3.643 0 6.624-2.98 6.624-6.623V27.923z"/><defs><radialGradient id="sheet-on-SVGXgG8ibSI" cx="0" cy="0" r="1" gradientTransform="translate(3.482 3.361)scale(113.917)" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="sheet-on-SVGoPMCPXuN" x1="59.614" x2="59.614" y1="28.093" y2="50.539" gradientUnits="userSpaceOnUse"><stop stop-color="#263238" stop-opacity=".2"/><stop offset="1" stop-color="#263238" stop-opacity=".02"/></linearGradient></defs></g></svg>
+<text x="862" y="218" font-size="17" font-weight="600" fill="#ffffff">Google Sheet</text>
+<text x="862" y="238" font-size="12.5" fill="#9aa0a6">the database</text></g>
+<rect x="806" y="330" width="224" height="64" rx="18" fill="#ffffff" stroke="#e3e5e8" stroke-width="2"/>
+<svg x="823" y="349" width="26" height="26" viewBox="0 0 512 512"><g fill="none"><g clip-path="url(#calendar-SVGuyku8X7A)"><path fill="#fff" d="M390.736 121.264H121.264v269.472h269.472z"/><path fill="#ea4335" d="M390.736 512L512 390.736l-60.632-10.344l-60.632 10.344l-11.066 55.46z"/><path fill="#188038" d="M0 390.736v80.842C0 493.912 18.088 512 40.42 512h80.844l12.45-60.632l-12.45-60.632l-66.066-10.344z"/><path fill="#1967d2" d="M512 121.264V40.42C512 18.088 493.912 0 471.58 0h-80.844q-11.064 45.108-11.066 66.392q0 21.282 11.066 54.872q40.23 11.52 60.632 11.52T512 121.264"/><path fill="#fbbc04" d="M512 121.264H390.736v269.472H512z"/><path fill="#34a853" d="M390.736 390.736H121.264V512h269.472z"/><path fill="#4285f4" d="M390.736 0H40.422C18.088 0 0 18.088 0 40.42v350.316h121.264V121.264h269.472z"/><path fill="#4285f4" d="M176.54 330.308c-10.072-6.804-17.046-16.74-20.852-29.88l23.378-9.632q3.18 12.126 11.116 18.796c5.254 4.446 11.654 6.636 19.132 6.636q11.467 0 19.704-6.974c5.492-4.648 8.254-10.576 8.254-17.75q0-11.016-8.69-17.988c-5.794-4.648-13.07-6.972-21.76-6.972h-13.508v-23.14h12.126q11.216 0 18.896-6.066c5.12-4.04 7.68-9.566 7.68-16.606c0-6.264-2.29-11.25-6.87-14.988c-4.58-3.74-10.376-5.626-17.416-5.626c-6.872 0-12.328 1.82-16.37 5.49a32.2 32.2 0 0 0-8.826 13.508l-23.14-9.634c3.064-8.69 8.69-16.37 16.942-23.006s18.796-9.97 31.596-9.97c9.466 0 17.988 1.82 25.534 5.49c7.544 3.672 13.472 8.758 17.75 15.226c4.28 6.5 6.4 13.776 6.4 21.86c0 8.252-1.986 15.226-5.96 20.952s-8.86 10.104-14.654 13.17v1.38a44.5 44.5 0 0 1 18.796 14.654c4.884 6.568 7.344 14.416 7.344 23.58c0 9.16-2.326 17.346-6.974 24.52c-4.648 7.176-11.08 12.834-19.234 16.944c-8.184 4.11-17.38 6.2-27.586 6.2c-11.824.032-22.736-3.37-32.808-10.174m143.592-116.01l-25.666 18.56l-12.834-19.468l46.046-33.214h17.65v156.666h-25.196z"/></g><defs><clipPath id="calendar-SVGuyku8X7A"><path fill="#fff" d="M0 0h512v512H0z"/></clipPath></defs></g></svg>
+<text x="862" y="358" font-size="17" font-weight="600" fill="#0b0b0c">Google Calendar</text>
+<text x="862" y="378" font-size="12.5" fill="#5f6368">deadlines &amp; interviews</text>
+<g opacity="0"><animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5714;0.5724;0.7133;0.7143;1"/><rect x="806" y="330" width="224" height="64" rx="18" fill="#0b0b0c"/>
+<svg x="823" y="349" width="26" height="26" viewBox="0 0 512 512"><g fill="none"><g clip-path="url(#calendar-on-SVGuyku8X7A)"><path fill="#fff" d="M390.736 121.264H121.264v269.472h269.472z"/><path fill="#ea4335" d="M390.736 512L512 390.736l-60.632-10.344l-60.632 10.344l-11.066 55.46z"/><path fill="#188038" d="M0 390.736v80.842C0 493.912 18.088 512 40.42 512h80.844l12.45-60.632l-12.45-60.632l-66.066-10.344z"/><path fill="#1967d2" d="M512 121.264V40.42C512 18.088 493.912 0 471.58 0h-80.844q-11.064 45.108-11.066 66.392q0 21.282 11.066 54.872q40.23 11.52 60.632 11.52T512 121.264"/><path fill="#fbbc04" d="M512 121.264H390.736v269.472H512z"/><path fill="#34a853" d="M390.736 390.736H121.264V512h269.472z"/><path fill="#4285f4" d="M390.736 0H40.422C18.088 0 0 18.088 0 40.42v350.316h121.264V121.264h269.472z"/><path fill="#4285f4" d="M176.54 330.308c-10.072-6.804-17.046-16.74-20.852-29.88l23.378-9.632q3.18 12.126 11.116 18.796c5.254 4.446 11.654 6.636 19.132 6.636q11.467 0 19.704-6.974c5.492-4.648 8.254-10.576 8.254-17.75q0-11.016-8.69-17.988c-5.794-4.648-13.07-6.972-21.76-6.972h-13.508v-23.14h12.126q11.216 0 18.896-6.066c5.12-4.04 7.68-9.566 7.68-16.606c0-6.264-2.29-11.25-6.87-14.988c-4.58-3.74-10.376-5.626-17.416-5.626c-6.872 0-12.328 1.82-16.37 5.49a32.2 32.2 0 0 0-8.826 13.508l-23.14-9.634c3.064-8.69 8.69-16.37 16.942-23.006s18.796-9.97 31.596-9.97c9.466 0 17.988 1.82 25.534 5.49c7.544 3.672 13.472 8.758 17.75 15.226c4.28 6.5 6.4 13.776 6.4 21.86c0 8.252-1.986 15.226-5.96 20.952s-8.86 10.104-14.654 13.17v1.38a44.5 44.5 0 0 1 18.796 14.654c4.884 6.568 7.344 14.416 7.344 23.58c0 9.16-2.326 17.346-6.974 24.52c-4.648 7.176-11.08 12.834-19.234 16.944c-8.184 4.11-17.38 6.2-27.586 6.2c-11.824.032-22.736-3.37-32.808-10.174m143.592-116.01l-25.666 18.56l-12.834-19.468l46.046-33.214h17.65v156.666h-25.196z"/></g><defs><clipPath id="calendar-on-SVGuyku8X7A"><path fill="#fff" d="M0 0h512v512H0z"/></clipPath></defs></g></svg>
+<text x="862" y="358" font-size="17" font-weight="600" fill="#ffffff">Google Calendar</text>
+<text x="862" y="378" font-size="12.5" fill="#9aa0a6">deadlines &amp; interviews</text></g>
+<text x="570" y="440" text-anchor="middle" font-size="16" fill="#0b0b0c" opacity="0">1  You paste a link, text or screenshot (or click the extension)
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.1419;0.1429;1"/></text>
+<text x="570" y="440" text-anchor="middle" font-size="16" fill="#0b0b0c" opacity="0">2  Gemini extracts the fields as strict JSON — never guessing
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1429;0.1439;0.2847;0.2857;1"/></text>
+<text x="570" y="440" text-anchor="middle" font-size="16" fill="#0b0b0c" opacity="0">3  Validated with Zod · unclear fields flagged for review
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2857;0.2867;0.4276;0.4286;1"/></text>
+<text x="570" y="440" text-anchor="middle" font-size="16" fill="#0b0b0c" opacity="0">4  Saved as a row in your own Google Sheet
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4286;0.4296;0.5704;0.5714;1"/></text>
+<text x="570" y="440" text-anchor="middle" font-size="16" fill="#0b0b0c" opacity="0">5  Closing date → calendar event with reminders
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5714;0.5724;0.7133;0.7143;1"/></text>
+<text x="570" y="440" text-anchor="middle" font-size="16" fill="#0b0b0c" opacity="0">6  Every hour: Apps Script reads new HR emails (read-only)
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7143;0.7153;0.8561;0.8571;1"/></text>
+<text x="570" y="440" text-anchor="middle" font-size="16" fill="#0b0b0c" opacity="0">7  Matched emails are classified → status moves forward
+  <animate attributeName="opacity" dur="15.400000000000002s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.8571;0.8581;0.9990;1.0000;1"/></text>
+</svg>

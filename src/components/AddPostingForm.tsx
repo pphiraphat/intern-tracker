@@ -19,7 +19,7 @@ import { applyDetailEdits, fieldsToHighlight } from "./reviewHelpers";
 type Phase = "idle" | "loading" | "review";
 
 /** What /api/extract returns on success. */
-type ExtractResponse = {
+export type ExtractResponse = {
   extraction: PostingExtraction;
   application: NewApplication;
   sourceType: "text" | "url" | "image";
@@ -29,12 +29,13 @@ type ExtractResponse = {
   model?: string;
 };
 
-export function AddPostingForm() {
-  const [input, setInput] = useState("");
-  const [phase, setPhase] = useState<Phase>("idle");
+/** `demo`: start in the review state with sample data (used only by the dev-only /demo pages for screenshots). */
+export function AddPostingForm({ demo }: { demo?: { input: string; result: ExtractResponse } } = {}) {
+  const [input, setInput] = useState(demo?.input ?? "");
+  const [phase, setPhase] = useState<Phase>(demo ? "review" : "idle");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [result, setResult] = useState<ExtractResponse | null>(null);
+  const [result, setResult] = useState<ExtractResponse | null>(demo?.result ?? null);
   const [image, setImage] = useState<PreparedImage | null>(null);
   const [dragging, setDragging] = useState(false);
   /** page the text came from (Chrome extension) — sent as hints and kept as the posting link */

@@ -11,7 +11,7 @@ process.loadEnvFile(".env.local");
 const env = pickEnv(["GOOGLE_SERVICE_ACCOUNT_EMAIL", "GOOGLE_SERVICE_ACCOUNT_KEY", "SPREADSHEET_ID"]);
 const calendarId = process.env.GOOGLE_CALENDAR_ID?.trim();
 if (!calendarId) {
-  console.error("GOOGLE_CALENDAR_ID is not set in .env.local (see docs/setup/05-google-calendar.md)");
+  console.error("GOOGLE_CALENDAR_ID is not set in .env.local (see SETUP.md § 4.1)");
   process.exit(1);
 }
 const appUrl = process.env.APP_URL?.trim().replace(/\/+$/, "") || null; // must match the site's (see appBaseUrl)

@@ -1,4 +1,4 @@
-// POST /api/gmail/ingest — webhook for the Apps Script's hourly Gmail check (docs/setup/07-gmail-sync.md).
+// POST /api/gmail/ingest — webhook for the Apps Script's hourly Gmail check (SETUP.md § 4.2).
 // No login cookie here: the request must carry SYNC_SECRET in the x-sync-secret header.
 import { handleGmailIngest } from "@/lib/api/gmailIngest";
 import { todayIso } from "@/lib/dates";

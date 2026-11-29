@@ -6,6 +6,8 @@ import { auth } from "@/auth";
 import { accessFor, isAllowedEmail } from "@/lib/access";
 
 export default auth((req) => {
+  // dev-only screenshot pages with sample data (the pages themselves return 404 outside `next dev`)
+  if (process.env.NODE_ENV === "development" && req.nextUrl.pathname.startsWith("/demo")) return NextResponse.next();
   const loggedIn = isAllowedEmail(req.auth?.user?.email, process.env.ALLOWED_EMAIL);
   const access = accessFor(req.nextUrl.pathname, loggedIn);
   if (access === "allow") return NextResponse.next();

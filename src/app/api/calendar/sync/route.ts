@@ -1,4 +1,4 @@
-// POST /api/calendar/sync — webhook for the Apps Script in the Sheet (docs/setup/06-apps-script.md).
+// POST /api/calendar/sync — webhook for the Apps Script in the Sheet (SETUP.md § 4.2).
 // No login cookie here: the request must carry SYNC_SECRET in the x-sync-secret header.
 import { handleCalendarSync } from "@/lib/api/calendarSync";
 import { getCalendar, getSheetsApi } from "@/lib/server";
