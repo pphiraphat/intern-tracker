@@ -1,0 +1,86 @@
+"use client";
+// "อัปเดตใหม่": status changes found by Gmail sync, plus emails the AI wasn't sure about.
+// Desktop: scrolls inside the card. Mobile: shows 3, then "ดูทั้งหมด".
+// "รับทราบทั้งหมด" can be undone for a few seconds.
+// TODO(plan stage 5): acknowledging will be saved to the system sheet.
+import { useEffect, useState } from "react";
+import type { UpdateItem } from "@/lib/types";
+import { IconArrowUpRight } from "./icons";
+import { ReviewChip, StatusChip } from "./StatusChip";
+
+const MOBILE_LIMIT = 3;
+const UNDO_MS = 6000;
+
+export function UpdatesCard({ items: initial }: { items: UpdateItem[] }) {
+  const [items, setItems] = useState(initial);
+  const [undo, setUndo] = useState<UpdateItem[] | null>(null);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(null), UNDO_MS);
+    return () => clearTimeout(t);
+  }, [undo]);
+
+  if (items.length === 0) {
+    if (!undo) return null;
+    return (
+      <div role="status" className="flex items-center justify-between rounded-[24px] border border-line bg-surface px-4 py-2 text-[13px] lg:rounded-card lg:px-6">
+        <span className="text-muted">รับทราบ {undo.length} รายการแล้ว</span>
+        <button onClick={() => { setItems(undo); setUndo(null); }} className="min-h-11 px-2 font-medium text-accent">
+          เลิกทำ
+        </button>
+      </div>
+    );
+  }
+
+  const scrollable = items.length > MOBILE_LIMIT;
+
+  return (
+    <section className="flex min-h-0 flex-col rounded-[24px] border border-line bg-surface px-4 pb-1.5 pt-2 lg:flex-1 lg:rounded-card lg:px-6 lg:pb-3 lg:pt-3">
+      <div className="flex items-center justify-between">
+        <h2 className="flex items-center gap-2 text-base font-medium lg:text-lg">
+          อัปเดตใหม่
+          <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-medium tabular-nums text-white">{items.length}</span>
+        </h2>
+        <button
+          onClick={() => { setUndo(items); setItems([]); }}
+          className="-mr-2 min-h-11 px-2 text-[13px] font-medium text-muted hover:text-ink"
+        >
+          รับทราบทั้งหมด
+        </button>
+      </div>
+
+      <ul className={`min-h-0 flex-1 lg:overflow-y-auto thin-scroll ${scrollable ? "lg:scroll-fade" : ""}`}>
+        {items.map((u, i) => (
+          <li
+            key={u.id}
+            className={`flex items-center gap-3 border-t border-line py-2 lg:py-3 ${!expanded && i >= MOBILE_LIMIT ? "hidden lg:flex" : ""}`}
+          >
+            <div className="min-w-0 flex-1 lg:flex lg:items-center lg:gap-3">
+              <p className="text-[15px] font-medium lg:w-28 lg:shrink-0 lg:truncate">{u.company}</p>
+              <span className="hidden lg:inline-flex">{u.status ? <StatusChip status={u.status} /> : <ReviewChip />}</span>
+              <p className="truncate text-xs text-muted lg:text-[13px]">{u.meta}</p>
+            </div>
+            <span className="lg:hidden">{u.status ? <StatusChip status={u.status} /> : <ReviewChip />}</span>
+            {/* Mobile: 44px icon link. Desktop: text link. */}
+            <a
+              href={u.gmailUrl}
+              aria-label={`ดูอีเมลจาก ${u.company}`}
+              className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-accent lg:mr-0 lg:size-auto lg:gap-1 lg:text-[13px] lg:font-medium"
+            >
+              <span className="hidden lg:inline">ดูอีเมล</span>
+              <IconArrowUpRight className="size-[18px] lg:size-[14px]" />
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {scrollable && !expanded && (
+        <button onClick={() => setExpanded(true)} className="min-h-11 border-t border-line text-left text-[13px] font-medium text-muted lg:hidden">
+          ดูทั้งหมด {items.length} รายการ
+        </button>
+      )}
+    </section>
+  );
+}

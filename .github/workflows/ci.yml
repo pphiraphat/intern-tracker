@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: dummy
+      GEMINI_MODEL: dummy
+      SPREADSHEET_ID: dummy
+      GOOGLE_SERVICE_ACCOUNT_EMAIL: dummy@example.com
+      GOOGLE_SERVICE_ACCOUNT_KEY: dummy
+      AUTH_SECRET: dummy
+      AUTH_GOOGLE_ID: dummy
+      AUTH_GOOGLE_SECRET: dummy
+      ALLOWED_EMAIL: dummy@example.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

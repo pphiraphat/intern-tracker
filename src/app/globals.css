@@ -1,26 +1,150 @@
 @import "tailwindcss";
 
+/*
+  Design tokens (spec §6.7). Every color lives here as a variable, so a dark mode
+  can be added later by overriding these values only.
+  Use them in components as Tailwind classes: bg-surface, text-muted, border-line, ...
+*/
+@theme {
+  --font-sans: var(--font-latin), var(--font-thai), ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #ffffff;
+  --color-surface: #f8fafd; /* inner cards (v2) */
+  --color-line: #e3e5e8; /* hairline borders */
+  --color-ink: #0b0b0c; /* black buttons, black card, main text */
+  --color-muted: #5f6368;
+  --color-on-ink-muted: #9aa0a6;
+  --color-accent: #1967d2; /* 5.1:1 on surface (was #1a73e8, 4.3:1 — failed AA) */
+  --color-field-line: #8e918f; /* input borders: ≥3:1 against white/surface (WCAG 1.4.11) */
+  --color-warn-field: #9a6700; /* border of AI-uncertain inputs, ≥3:1 */
+  --color-urgent-red: #ff5b4f;
+  --color-urgent-orange: #ffa33a;
+  --color-warn-bg: #fff6e0;
+  --color-warn-line: #f2a922;
+  --color-warn-text: #7a4b00;
+
+  /* status chips — match the color labels in the Google Sheet */
+  --color-st-todo-bg: #eef0f2;
+  --color-st-todo-fg: #3c4043;
+  --color-st-applied-bg: #fef3c7;
+  --color-st-applied-fg: #7a4e00;
+  --color-st-prescreen-bg: #e0f2fe;
+  --color-st-prescreen-fg: #0b4f7a;
+  --color-st-interview-bg: #e0e7ff;
+  --color-st-interview-fg: #2a3a8f;
+  --color-st-offered-bg: #dcfce7;
+  --color-st-offered-fg: #14532d;
+  --color-st-rejected-bg: #fee2e2;
+  --color-st-rejected-fg: #8a1c1c;
+  --color-st-noresp-bg: #ffedd5;
+  --color-st-noresp-fg: #7c2d12;
+
+  /* stat tiles (style C2: whole tile tinted, white icon box) */
+  --color-tile-gray: #f1f3f4;
+  --color-tile-yellow: #fef7e0;
+  --color-tile-yellow-fg: #b06000;
+  --color-tile-yellow-text: #7a4e00;
+  --color-tile-blue: #e8f0fe;
+  --color-tile-blue-text: #174ea6;
+
+  --radius-card: 28px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Gemini-style gradient: blue → purple → coral */
+  --gemini-gradient: linear-gradient(90deg, #4796e3, #9177c7, #f08c73);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/*
+  Hide the page scrollbar (scrolling still works). Also stops the layout from
+  jumping sideways when a filter makes the page short enough that the scrollbar disappears.
+*/
+html {
+  scrollbar-width: none;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+/* Soft blurred Gemini glow in the top-right corner of every page. */
+.bg-glow {
+  position: absolute;
+  top: -120px;
+  right: -40px;
+  width: min(720px, 90vw);
+  height: 360px;
+  border-radius: 9999px;
+  background: var(--gemini-gradient);
+  opacity: 0.22;
+  filter: blur(110px);
+  pointer-events: none;
+}
+
+/* Gradient border used where AI is involved (posting input, next-interview pill). */
+.gemini-border {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--color-page), var(--color-page)) padding-box,
+    var(--gemini-gradient) border-box;
+}
+
+/* Fade the bottom of a scrollable card so the user can tell there is more. */
+.scroll-fade {
+  mask-image: linear-gradient(to bottom, black calc(100% - 56px), transparent);
+}
+
+/*
+  Keyboard focus ring for buttons/links (2px, accent blue; white on the black card).
+  In @layer base so component utilities (e.g. text fields' own focus style) can override it.
+  Text fields and selects show no focus frame (user preference); the caret marks the active field.
+*/
+@layer base {
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .bg-ink :where(a, button):focus-visible {
+    outline-color: #ffffff;
+  }
+}
+
+/* Scrollable areas inside cards: scroll without a visible bar (the bottom fade signals "more"). */
+.thin-scroll,
+.thin-scroll-dark {
+  scrollbar-width: none;
+}
+.thin-scroll::-webkit-scrollbar,
+.thin-scroll-dark::-webkit-scrollbar {
+  display: none;
+}
+
+/* Thin moving Gemini line shown only while the AI is working. */
+.ai-progress {
+  height: 2px;
+  background: var(--gemini-gradient);
+  background-size: 200% 100%;
+  animation: ai-progress 1.2s linear infinite;
+}
+@keyframes ai-progress {
+  from { background-position: 0% 0; }
+  to { background-position: 200% 0; }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

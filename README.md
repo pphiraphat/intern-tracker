@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# InternTracker
 
-## Getting Started
+A personal assistant for internship applications. Paste a job-posting link, its text, or a screenshot of a poster —
+Gemini pulls out the company, deadline, program type, qualifications and more — you check the fields, and the row is
+saved to your own Google Sheet. A dashboard shows what closes soon and where every application stands.
 
-First, run the development server:
+The UI is in Thai; the code and docs for developers are in English (setup guides are in Thai under `docs/setup/`).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Why
+
+Tracking internship applications in a spreadsheet works until there are dozens of them: every posting has to be read
+and typed in by hand, deadlines are written in many formats (Thai Buddhist-era years, "15 ม.ค.", "November – December"),
+and it is easy to miss one. InternTracker keeps the spreadsheet you already use, and removes the typing.
+
+## Features
+
+- **Add a posting three ways** — paste a link (the server fetches the page), paste the text, or paste/drop a screenshot.
+- **AI extraction with guardrails** — Gemini answers in a strict JSON schema validated with Zod. It must return `null`
+  instead of guessing; unclear fields are listed in `uncertainFields` and highlighted for review. Dates are normalised to
+  ISO and Buddhist-era years converted. Nothing is saved until you confirm.
+- **Google Sheets is the database** — the app reads and writes your existing sheet by header name, so you can keep editing
+  it by hand. A hidden tab keeps each extraction (AI output vs. your final version) for measuring accuracy later.
+- **Dashboard** — urgent "closing soon, not applied yet" cards, status counts, a searchable list; edit or delete any row.
+- **Single-user login** — Google sign-in restricted to one allowed email; every page and API route is protected.
+- **Free to run** — Gemini free tier, Google Sheets API, Vercel Hobby.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U["Phone / laptop"] -->|link, text or image| W
+
+  subgraph V["Next.js 16 on Vercel"]
+    P["proxy.ts<br/>login check"] --> W["Pages<br/>dashboard · add · edit"]
+    W --> A["API routes<br/>/api/extract · /api/applications"]
+  end
+
+  A -->|fetch page, strip to text| WEB["Posting website"]
+  A -->|prompt + JSON schema| G["Gemini<br/>(retry + fallback model)"]
+  A -->|service account| S[("Google Sheet<br/>main tab + hidden log tabs")]
+  P -.->|Auth.js, Google OAuth| O["Google sign-in"]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Part | Where |
+|---|---|
+| Extraction prompt and schema | `src/lib/extract/prompt.ts`, `src/lib/schema.ts` |
+| Gemini call, retry and fallback | `src/lib/extract/gemini.ts`, `src/lib/extract/fallback.ts` |
+| Page fetching (with SSRF guard) | `src/lib/fetchPage.ts` |
+| Sheet read/write, column mapping | `src/lib/sheets/` |
+| API logic (framework-free, unit-tested) | `src/lib/api/handlers.ts` |
+| Login | `src/auth.ts`, `src/proxy.ts`, `src/lib/access.ts` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · Zod v4 ·
+`@google/genai` · `googleapis` · Auth.js v5 · Vitest
 
-## Learn More
+## Run it locally
 
-To learn more about Next.js, take a look at the following resources:
+Requirements: Node.js 20+, a Google account, a Google Sheet for your applications.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Install: `npm install`
+2. Copy `.env.example` to `.env.local` and fill it in, following the guides in `docs/setup/`:
+   1. `01-google-cloud-service-account.md` — service account that can edit your sheet (`GOOGLE_SERVICE_ACCOUNT_*`, `SPREADSHEET_ID`)
+   2. `02-sheet-changes-for-gemini.md` — columns and dropdown values the app expects
+   3. `03-google-login.md` — OAuth client for sign-in (`AUTH_*`, `ALLOWED_EMAIL`)
+   4. Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`, `GEMINI_MODEL`, optional `GEMINI_FALLBACK_MODEL`)
+3. Prepare the sheet (adds missing columns and the hidden tabs; safe to run again): `npm run setup:sheet`
+4. Start: `npm run dev` → http://localhost:3000
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Checks: `npm test` · `npm run lint` · `npm run build`. Deploying: `docs/setup/04-deploy-vercel.md`.
 
-## Deploy on Vercel
+## Privacy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Posting text and screenshots are sent to the Gemini API to extract fields. On the **free tier, Google may use that
+  content to improve its products** — only paste public job postings, not personal documents.
+- Your applications live in your own Google Sheet; the app stores nothing else. Screenshots are not kept.
+- Secrets stay in `.env.local` / Vercel environment variables and are never committed.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Roadmap
+
+- [x] Add postings from link, text or screenshot, with review before saving
+- [x] Dashboard, edit and delete, single-user login
+- [ ] Google Calendar events for deadlines and interviews
+- [ ] Hourly Gmail sync (GitHub Actions) to update statuses from HR replies
+- [ ] Chrome extension: one click on a posting page (works on sites that need login)
+- [ ] Measure extraction accuracy from the saved AI-vs-final log
