@@ -8,9 +8,11 @@
 const EVENT = "interntracker:posting"; // same as src/lib/extensionPayload.ts
 const GLOBAL = "__internTrackerPosting";
 const PENDING_TTL_MS = 10 * 60 * 1000;
+/** Used until another address is saved in the options page. */
+const DEFAULT_APP_URL = "https://intern-tracker-six-beta.vercel.app";
 
 chrome.action.onClicked.addListener(async (tab) => {
-  const { appUrl } = await chrome.storage.sync.get("appUrl");
+  const { appUrl = DEFAULT_APP_URL } = await chrome.storage.sync.get("appUrl");
   if (!appUrl) {
     chrome.runtime.openOptionsPage();
     return;

@@ -18,12 +18,10 @@
 
 > Chrome อาจเตือน "Disable developer mode extensions" ตอนเปิดเบราว์เซอร์ — กดปิดคำเตือนได้ (เป็น extension ของคุณเอง)
 
-## 2. ตั้งที่อยู่เว็บ
+## 2. ที่อยู่เว็บ (ไม่ต้องทำ)
 
-กดปุ่ม InternTracker ครั้งแรก → หน้าตั้งค่าเปิดเอง (หรือคลิกขวาที่ปุ่ม → **Options / ตัวเลือก**)
-ใส่ `https://intern-tracker-six-beta.vercel.app` → **บันทึก**
-
-(ทดสอบกับเครื่องตัวเองก็ใส่ `http://localhost:3000` ได้)
+ตั้งไว้เป็น `https://intern-tracker-six-beta.vercel.app` ให้แล้ว
+เปลี่ยนได้ที่ คลิกขวาที่ปุ่ม → **Options / ตัวเลือก** (เช่น ใส่ `http://localhost:3000` ตอนทดสอบในเครื่อง)
 
 ## 3. ทดสอบ
 
