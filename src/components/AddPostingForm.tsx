@@ -4,8 +4,11 @@
 // Flow: "สรุปข้อมูล" → POST /api/extract (fetch page if a link, then Gemini) → review form → POST /api/applications.
 // An image (poster / screenshot) can be pasted with Ctrl+V, dropped on the box, or picked with "แนบรูป";
 // it replaces the text box until removed.
+// From the Chrome extension: /add?from=extension receives the page's text + URL + title (see
+// lib/extensionPayload.ts), fills the box and summarizes right away; the URL and title go along as hints.
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { EXTENSION_EVENT, EXTENSION_GLOBAL, parseExtensionPayload, type ExtensionPosting } from "@/lib/extensionPayload";
 import { isImageFile, prepareImage, type PreparedImage } from "@/lib/imageUpload";
 import type { NewApplication } from "@/lib/mapExtraction";
 import type { PostingExtraction } from "@/lib/schema";
@@ -34,7 +37,10 @@ export function AddPostingForm() {
   const [result, setResult] = useState<ExtractResponse | null>(null);
   const [image, setImage] = useState<PreparedImage | null>(null);
   const [dragging, setDragging] = useState(false);
+  /** page the text came from (Chrome extension) — sent as hints and kept as the posting link */
+  const [page, setPage] = useState<{ url: string | null; title: string | null } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const extensionTaken = useRef(false);
   const data = result?.extraction ?? null;
   const isUrl = /^https?:\/\/\S+$/.test(input.trim());
 
@@ -55,8 +61,31 @@ export function AddPostingForm() {
     }
   }
 
-  async function summarize() {
-    const value = input.trim();
+  // Posting handed over by the Chrome extension (window variable if it arrived before this ran, event otherwise).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("from") !== "extension") return;
+    const w = window as unknown as Record<string, unknown>;
+    const take = (raw: unknown) => {
+      const posting = parseExtensionPayload(raw);
+      if (!posting || extensionTaken.current) return;
+      extensionTaken.current = true;
+      delete w[EXTENSION_GLOBAL];
+      window.history.replaceState(null, "", "/add"); // a reload should not summarize again
+      setInput(posting.text);
+      setPage({ url: posting.url, title: posting.title });
+      void summarize(posting);
+    };
+    if (w[EXTENSION_GLOBAL]) take(w[EXTENSION_GLOBAL]);
+    const onPosting = (e: Event) => take((e as CustomEvent).detail);
+    window.addEventListener(EXTENSION_EVENT, onPosting);
+    return () => window.removeEventListener(EXTENSION_EVENT, onPosting);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount; summarize gets the posting directly
+  }, []);
+
+  async function summarize(fromExtension?: ExtensionPosting) {
+    const value = fromExtension ? fromExtension.text : input.trim();
+    const context = fromExtension ? { url: fromExtension.url, title: fromExtension.title } : page;
+    const asUrl = !fromExtension && isUrl;
     if (!image && !value) {
       setError("วางลิงก์ ข้อความ หรือรูปประกาศก่อน");
       return;
@@ -69,7 +98,11 @@ export function AddPostingForm() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(
-          image ? { kind: "image", mimeType: image.mimeType, data: image.data } : isUrl ? { kind: "url", url: value } : { kind: "text", text: value },
+          image
+            ? { kind: "image", mimeType: image.mimeType, data: image.data }
+            : asUrl
+              ? { kind: "url", url: value }
+              : { kind: "text", text: value, url: context?.url ?? undefined, title: context?.title ?? undefined },
         ),
       });
       const body = await res.json().catch(() => ({}));
@@ -147,6 +180,7 @@ export function AddPostingForm() {
               value={input}
               onChange={(e) => {
                 setInput(e.target.value);
+                setPage(null); // edited text may no longer be that page's
                 if (error) setError("");
                 if (notice) setNotice("");
               }}
@@ -175,13 +209,15 @@ export function AddPostingForm() {
               (image
                 ? `รูป · ${image.name} · AI อ่าน QR code ไม่ได้`
                 : input.trim()
-                  ? isUrl
+                  ? page?.url
+                    ? `จาก Chrome extension · ${hostOf(page.url)}`
+                    : isUrl
                     ? "ลิงก์ · จะดึงข้อความจากหน้าเว็บ"
                     : `ข้อความ · ${input.trim().length.toLocaleString()} ตัวอักษร`
                   : "รองรับลิงก์ ข้อความ หรือรูปประกาศ")}
           </p>
           <button
-            onClick={summarize}
+            onClick={() => summarize()}
             disabled={phase === "loading"}
             aria-busy={phase === "loading"}
             className="min-h-11 rounded-full bg-ink px-6 text-sm font-medium text-white disabled:opacity-60"
@@ -212,6 +248,14 @@ export function AddPostingForm() {
       </section>
     </div>
   );
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }
 
 function StepTitle({ n, title, aside }: { n: number; title: string; aside?: React.ReactNode }) {

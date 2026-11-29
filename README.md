@@ -14,7 +14,8 @@ and it is easy to miss one. InternTracker keeps the spreadsheet you already use,
 
 ## Features
 
-- **Add a posting three ways** — paste a link (the server fetches the page), paste the text, or paste/drop a screenshot.
+- **Add a posting four ways** — paste a link (the server fetches the page), paste the text, paste/drop a screenshot,
+  or click the Chrome extension on any posting page (including ones behind a login).
 - **AI extraction with guardrails** — Gemini answers in a strict JSON schema validated with Zod. It must return `null`
   instead of guessing; unclear fields are listed in `uncertainFields` and highlighted for review. Dates are normalised to
   ISO and Buddhist-era years converted. Nothing is saved until you confirm.
@@ -72,7 +73,8 @@ Requirements: Node.js 20+, a Google account, a Google Sheet for your application
    4. `05-google-calendar.md` — optional calendar sync (`GOOGLE_CALENDAR_ID`)
    5. `06-apps-script.md` — optional Apps Script in the Sheet so direct Sheet edits update the calendar within seconds (`SYNC_SECRET`)
    6. `07-gmail-sync.md` — optional hourly Gmail sync (same Apps Script)
-   7. Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`, `GEMINI_MODEL`, optional `GEMINI_FALLBACK_MODEL`)
+   7. `08-chrome-extension.md` — optional Chrome/Edge extension (load unpacked)
+   8. Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`, `GEMINI_MODEL`, optional `GEMINI_FALLBACK_MODEL`)
 3. Prepare the sheet (adds missing columns and the hidden tabs; safe to run again): `npm run setup:sheet`
 4. Start: `npm run dev` → http://localhost:3000
 
@@ -91,5 +93,5 @@ Checks: `npm test` · `npm run lint` · `npm run build`. Deploying: `docs/setup/
 - [x] Dashboard, edit and delete, single-user login
 - [x] Google Calendar events for deadlines and interviews (kept in sync on save; `npm run sync:calendar` for existing rows)
 - [x] Hourly Gmail sync (Apps Script → `/api/gmail/ingest`) that updates statuses from HR replies, read-only
-- [ ] Chrome extension: one click on a posting page (works on sites that need login)
+- [x] Chrome extension (`extension/`, Manifest V3, `activeTab` only): one click on a posting page, works on sites that need login
 - [ ] Measure extraction accuracy from the saved AI-vs-final log

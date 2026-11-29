@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "InternTracker — เพิ่มประกาศนี้",
+  "short_name": "InternTracker",
+  "version": "1.0.0",
+  "description": "ส่งหน้าประกาศฝึกงานที่เปิดอยู่ (รวมเว็บที่ต้องล็อกอิน เช่น LinkedIn, JobsDB) ไปให้ InternTracker สรุป",
+  "action": {
+    "default_title": "เพิ่มประกาศนี้ใน InternTracker"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://*.vercel.app/*", "http://localhost:3000/*"]
+}

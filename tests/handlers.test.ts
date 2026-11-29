@@ -64,6 +64,20 @@ describe("handleExtract", () => {
     expect(r.body).toMatchObject({ application: { company: "SCG", status: "ยังไม่สมัคร" }, sourceText: longText.trim() });
   });
 
+  it("text from the Chrome extension carries the page url and title → used as hints and kept as the posting link", async () => {
+    let seenPage: unknown;
+    const deps = { fetchPage: async () => { throw new Error("no fetch"); }, extract: async (_t: string, page: unknown) => ((seenPage = page), ok) };
+    const r = await handleExtract({ kind: "text", text: longText, url: "https://www.linkedin.com/jobs/view/123", title: "Data Intern | LinkedIn" }, deps);
+    expect(r.status).toBe(200);
+    expect(seenPage).toEqual({ url: "https://www.linkedin.com/jobs/view/123", title: "Data Intern | LinkedIn" });
+    expect(r.body).toMatchObject({ sourceType: "text", application: { postingUrl: "https://www.linkedin.com/jobs/view/123" } });
+  });
+
+  it("a non-http page url from the extension is ignored", async () => {
+    const r = await handleExtract({ kind: "text", text: longText, url: "javascript:alert(1)" }, extractDeps({ ok: true, text: "", title: "" }).deps);
+    expect(r.body).toMatchObject({ application: { postingUrl: "" } });
+  });
+
   it("url ok → uses fetched text and keeps the url", async () => {
     const r = await handleExtract({ kind: "url", url: "https://scg.com/jobs/1" }, extractDeps({ ok: true, text: longText, title: "t" }).deps);
     expect(r.status).toBe(200);

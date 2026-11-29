@@ -48,7 +48,8 @@ const FETCH_MESSAGES: Record<Exclude<FetchResult, { ok: true }>["reason"], strin
 // ---------- POST /api/extract ----------
 
 const ExtractBody = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("text"), text: z.string() }),
+  // url/title: optional page context (sent by the Chrome extension along with the page's text)
+  z.object({ kind: z.literal("text"), text: z.string(), url: z.string().optional(), title: z.string().optional() }),
   z.object({ kind: z.literal("url"), url: z.string() }),
   z.object({ kind: z.literal("image"), mimeType: z.string(), data: z.string() }),
 ]);
@@ -82,6 +83,9 @@ export async function handleExtract(
     pageTitle = page.title || null;
   } else {
     text = parsed.data.text.trim();
+    const pageUrl = parsed.data.url?.trim();
+    if (pageUrl && /^https?:\/\//i.test(pageUrl)) postingUrl = pageUrl;
+    pageTitle = parsed.data.title?.trim().slice(0, 300) || null;
     if (!text) return { status: 400, body: { error: "empty", message: "วางลิงก์หรือข้อความประกาศก่อน" } };
     if (text.length > MAX_TEXT) return { status: 400, body: { error: "too_long", message: "ข้อความยาวเกินไป (เกิน 50,000 ตัวอักษร)" } };
   }
