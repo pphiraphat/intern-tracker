@@ -100,11 +100,10 @@ function NodeIcon({ id, x, y, on }: { id: NodeId; x: number; y: number; on: bool
 
 const STEP_MS = 3200;
 
-/** Path between two node boxes (a small loop when a step stays inside one node). */
+/** Path between two different node boxes (a step that stays inside one node draws no line). */
 function edgePath(a: NodeId, b: NodeId): string {
   const p = NODES[a];
   const q = NODES[b];
-  if (a === b) return `M ${p.x + W / 2 - 40} ${p.y + H} C ${p.x + W / 2 - 40} ${p.y + H + 70}, ${p.x + W / 2 + 40} ${p.y + H + 70}, ${p.x + W / 2 + 40} ${p.y + H}`;
   const ax = p.x + W / 2;
   const ay = p.y + H / 2;
   const bx = q.x + W / 2;
@@ -184,14 +183,18 @@ export function FlowExplorer({ query }: { query?: { flow?: string; step?: string
             </marker>
           </defs>
           {/* every step of this flow, faint */}
-          {flow.steps.map((s, i) => (
-            <path key={i} d={edgePath(s.from, s.to)} fill="none" stroke={i < step ? "#8e918f" : "#e3e5e8"} strokeWidth={2} />
-          ))}
-          {/* the current step */}
-          <path key={`${flowId}-${step}`} d={edgePath(current.from, current.to)} fill="none" stroke="#0b0b0c" strokeWidth={3} strokeDasharray="8 7" markerEnd="url(#arrow)" className="flow-dash" />
-          <circle key={`dot-${flowId}-${step}`} r="9" fill="#1967d2">
-            <animateMotion dur="1.6s" repeatCount="indefinite" path={edgePath(current.from, current.to)} />
-          </circle>
+          {flow.steps.map((s, i) =>
+            s.from === s.to ? null : <path key={i} d={edgePath(s.from, s.to)} fill="none" stroke={i < step ? "#8e918f" : "#e3e5e8"} strokeWidth={2} />,
+          )}
+          {/* the current step (work inside the app itself, e.g. fetching a page, only highlights its box) */}
+          {current.from !== current.to && (
+            <>
+              <path key={`${flowId}-${step}`} d={edgePath(current.from, current.to)} fill="none" stroke="#0b0b0c" strokeWidth={3} strokeDasharray="8 7" markerEnd="url(#arrow)" className="flow-dash" />
+              <circle key={`dot-${flowId}-${step}`} r="9" fill="#1967d2">
+                <animateMotion dur="1.6s" repeatCount="indefinite" path={edgePath(current.from, current.to)} />
+              </circle>
+            </>
+          )}
           {(Object.keys(NODES) as NodeId[]).map((id) => {
             const n = NODES[id];
             const on = active.has(id);
