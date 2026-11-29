@@ -16,6 +16,19 @@ describe("extractPosting", () => {
     }
   });
 
+  it("AI left the closing date empty but the posting has a month-only application period → filled and flagged", async () => {
+    const text = "1. Application Period\nBatch 1: November - December\nBatch 2: July\n2. Interview\nBatch 1: February";
+    const r = await extractPosting(text, gen({ ...validPosting, applyOpen: null, applyClose: null, uncertainFields: [] }), today);
+    expect(r.ok && r.data).toMatchObject({ applyOpen: "2026-11-01", applyClose: "2026-12-31" });
+    expect(r.ok && r.data.uncertainFields).toEqual(expect.arrayContaining(["applyOpen", "applyClose"]));
+  });
+
+  it("an AI closing date is never overridden by the safety net", async () => {
+    const text = "Application Period: November - December";
+    const r = await extractPosting(text, gen({ ...validPosting, applyClose: "2026-12-15" }), today);
+    expect(r.ok && r.data.applyClose).toBe("2026-12-15");
+  });
+
   it("converts a Buddhist-era date", async () => {
     const r = await extractPosting("x", gen({ ...validPosting, applyClose: "2569-01-15" }), today);
     expect(r.ok && r.data.applyClose).toBe("2026-01-15");

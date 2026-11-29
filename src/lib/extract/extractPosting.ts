@@ -1,6 +1,7 @@
 // Turns posting text into a validated PostingExtraction.
 // The actual Gemini call is passed in (`generate`), so this logic is testable without the network.
 import { normalizeIsoDate } from "../dates";
+import { inferApplicationWindow } from "./applicationPeriod";
 import { PostingExtractionSchema, type PostingExtraction } from "../schema";
 import { buildPrompt, PROMPT_VERSION, type PageContext } from "./prompt";
 
@@ -43,6 +44,16 @@ export async function extractPosting(text: string, generate: Generate, todayIso:
     const after = normalizeIsoDate(before);
     data[field] = after;
     if (before !== null && after === null && !data.uncertainFields.includes(field)) data.uncertainFields.push(field);
+  }
+  // Safety net: the prompt's month-range rule ("November - December" → next Dec 31) is sometimes skipped
+  // by the model; apply it here when the closing date came back empty. Always flagged for the user.
+  if (!data.applyClose && !image) {
+    const window = inferApplicationWindow(text, todayIso);
+    if (window) {
+      data.applyClose = window.close;
+      if (!data.applyOpen) data.applyOpen = window.open;
+      for (const f of ["applyOpen", "applyClose"] as const) if (!data.uncertainFields.includes(f)) data.uncertainFields.push(f);
+    }
   }
   return { ok: true, data, raw, promptVersion: PROMPT_VERSION };
 }
