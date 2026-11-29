@@ -30,7 +30,8 @@ export function Avatar({ account }: { account: Account }) {
     <svg viewBox="0 0 40 40" className="size-full rounded-full" aria-hidden>
       <rect width="40" height="40" fill="#c4c7c5" />
       <circle cx="20" cy="15.5" r="7" fill="#ffffff" />
-      <path d="M6 38c1.8-7.6 7.4-11.5 14-11.5S32.2 30.4 34 38z" fill="#ffffff" />
+      {/* shoulders run past the bottom edge so no grey shows under them */}
+      <path d="M5 42c1.4-9 7.6-14 15-14s13.6 5 15 14z" fill="#ffffff" />
     </svg>
   );
 }
