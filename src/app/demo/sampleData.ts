@@ -14,9 +14,9 @@ const app = (o: Partial<Application> & Pick<Application, "id" | "company" | "pos
 });
 
 export const DEMO_APPS: Application[] = [
-  app({ id: "d1", company: "Siam Data Labs", position: "Data Analyst Intern", programType: "Summer", status: "ยังไม่สมัคร", applyChannel: "JobsDB", applyClose: "2026-12-03" }),
+  app({ id: "d1", company: "Siam Data Labs", position: "Data Analyst Intern", programType: "Summer", status: "ยังไม่สมัคร", applyChannel: "JobsDB", applyClose: "2026-12-01" }),
   app({ id: "d2", company: "Nova Robotics", position: "Robotics Software Intern", programType: "Co-op", status: "ยังไม่สมัคร", applyChannel: "เว็บบริษัท", applyClose: "2026-12-10" }),
-  app({ id: "d3", company: "Chao Phraya Bank", position: "Data Engineer Intern", programType: "Co-op", status: "ยังไม่สมัคร", applyChannel: "LinkedIn", applyClose: "2026-12-20" }),
+  app({ id: "d3", company: "Chao Phraya Bank", position: "Data Engineer Intern", programType: "Co-op", status: "ยังไม่สมัคร", applyChannel: "LinkedIn", applyClose: "2026-12-05" }),
   app({ id: "d4", company: "Lanna AI", position: "Machine Learning Intern", programType: "Summer", status: "Interviewed", applyChannel: "Email", appliedDate: "2026-11-20", interviewAt: "2026-12-05T10:00", contacts: "lanna-ai.example" }),
   app({ id: "d5", company: "Kinnaree Cloud", position: "Backend Developer Intern", programType: "Both", status: "Applied", applyChannel: "เว็บบริษัท", appliedDate: "2026-11-15" }),
   app({ id: "d6", company: "Andaman Games", position: "Game Developer Intern", programType: "Summer", status: "Pre-Screening", applyChannel: "Google Form", appliedDate: "2026-11-10" }),
