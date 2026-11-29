@@ -234,7 +234,8 @@ python scripts/make-flow-svg.py             # assets/architecture.svg
 python scripts/make-animations.py <frames> # assets/flow-*.webp + tour.webp from /how-it-works?flow=…&step=… screenshots
 ```
 
-Requires Google Chrome, ffmpeg and Python with Pillow.
+Requires Google Chrome, ffmpeg and Python with Pillow. Only the GIFs and `architecture.svg` are committed; the
+recordings, WebP files and screenshots they are made from stay on your machine (`.gitignore`).
 
 ## 7. Troubleshooting
 

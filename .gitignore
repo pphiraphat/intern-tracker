@@ -48,3 +48,8 @@ next-env.d.ts
 # personal planning notes and the old Thai setup guides (kept locally; SETUP.md replaces them)
 /docs/
 /PROJECT_PLAN.md
+
+# README media sources: recordings and screenshots the GIFs are made from (scripts recreate them; SETUP.md § 6)
+/assets/*.webp
+/assets/video/
+/assets/screenshots/
