@@ -16,7 +16,7 @@ Your calendar reminds you before it closes, and HR replies update the status on 
 ![Gemini](https://img.shields.io/badge/Gemini_API-8E75B2?logo=googlegemini&logoColor=white)
 ![Free tiers](https://img.shields.io/badge/runs_on-free_tiers-555)
 
-<img src="assets/tour.webp" alt="A tour of InternTracker" width="900" />
+<img src="assets/tour.gif" alt="A tour of InternTracker" width="900" />
 
 </div>
 
@@ -29,34 +29,6 @@ Your calendar reminds you before it closes, and HR replies update the status on 
 - Works for **job applications** too: statuses and AI instructions live in a few small files ([how](SETUP.md#5-use-it-for-job-applications-not-only-internships)).
 
 The UI is in Thai; code and docs are in English.
-
-## See it in action
-
-### Add a posting
-Paste the posting; the AI fills the form and flags anything unclear (**ต้องตรวจ**) before you save.
-
-<img src="assets/demo-add.webp" alt="Pasting a posting, the AI filling the form, saving" width="900" />
-
-### One click from any job site
-The Chrome / Edge extension sends the posting you're reading — even on LinkedIn or JobsDB — straight to the add page.
-
-<img src="assets/demo-extension.webp" alt="Clicking the extension on a careers page; the add page fills in by itself" width="900" />
-
-### Dashboard
-Days left in red and orange, updates from Gmail to acknowledge, and the full list with filters.
-
-<img src="assets/demo-dashboard.webp" alt="Acknowledging an update, filtering the list" width="900" />
-
-### Edit or delete
-Every field, including the AI's details. The status badge follows the dropdown; delete asks first.
-
-<img src="assets/demo-edit.webp" alt="Changing the status and the delete confirmation" width="900" />
-
-### On your phone
-
-<p align="center">
-  <img src="assets/demo-mobile.webp" alt="The dashboard on a phone" width="320" />
-</p>
 
 ## How it works
 
@@ -71,9 +43,9 @@ Every field, including the AI's details. The status badge follows the dropdown; 
 <details>
 <summary><b>Step-by-step flows</b> (adding a posting · Gmail sync · Sheet edit → calendar)</summary>
 
-<img src="assets/flow-add.webp" alt="Adding a posting, step by step" width="900" />
-<img src="assets/flow-gmail.webp" alt="Gmail sync, step by step" width="900" />
-<img src="assets/flow-sheet.webp" alt="A Sheet edit updating the calendar, step by step" width="900" />
+<img src="assets/flow-add.gif" alt="Adding a posting, step by step" width="900" />
+<img src="assets/flow-gmail.gif" alt="Gmail sync, step by step" width="900" />
+<img src="assets/flow-sheet.gif" alt="A Sheet edit updating the calendar, step by step" width="900" />
 
 </details>
 
@@ -100,6 +72,34 @@ Stack: Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Zod v4 · `@go
 Apps Script · Chrome Manifest V3 · Vitest
 
 </details>
+
+## See it in action
+
+### Add a posting
+Paste the posting; the AI fills the form and flags anything unclear (**ต้องตรวจ**) before you save.
+
+<img src="assets/demo-add.gif" alt="Pasting a posting, the AI filling the form, saving" width="900" />
+
+### One click from any job site
+The Chrome / Edge extension sends the posting you're reading — even on LinkedIn or JobsDB — straight to the add page.
+
+<img src="assets/demo-extension.gif" alt="Clicking the extension on a careers page; the add page fills in by itself" width="900" />
+
+### Dashboard
+Days left in red and orange, updates from Gmail to acknowledge, and the full list with filters.
+
+<img src="assets/demo-dashboard.gif" alt="Acknowledging an update, filtering the list" width="900" />
+
+### Edit or delete
+Every field, including the AI's details. The status badge follows the dropdown; delete asks first.
+
+<img src="assets/demo-edit.gif" alt="Changing the status and the delete confirmation" width="900" />
+
+### On your phone
+
+<p align="center">
+  <img src="assets/demo-mobile.gif" alt="The dashboard on a phone" width="320" />
+</p>
 
 ## Get started
 
