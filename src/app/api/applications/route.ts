@@ -17,6 +17,6 @@ export async function POST(request: Request) {
   const denied = await unauthorized();
   if (denied) return denied;
   const body = await request.json().catch(() => null);
-  const r = await handleCreate(body, { api: getSheetsApi(), model: getGemini().model, calendar: getCalendar(new URL(request.url).origin) });
+  const r = await handleCreate(body, { api: getSheetsApi(), model: getGemini().model, calendar: getCalendar() });
   return Response.json(r.body, { status: r.status });
 }

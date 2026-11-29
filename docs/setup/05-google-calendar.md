@@ -49,10 +49,13 @@ Vercel: **Settings → Environment Variables** → เพิ่ม `GOOGLE_CALEN
 npm.cmd run sync:calendar
 ```
 
-ต้องขึ้น `✓ SCG` และ `Synced 1 application(s).` — รันซ้ำได้ ไม่สร้างนัดซ้ำ
+ต้องขึ้น `Checked 1 application(s): 1 event(s) updated, ...` — รันซ้ำได้ ไม่สร้างนัดซ้ำ (รอบสองจะขึ้น `0 event(s) updated`)
 (ถ้าอยากให้ลิงก์ "แก้ไขใน InternTracker" ในนัดชี้เว็บจริง ใส่ `APP_URL=https://<ชื่อแอป>.vercel.app` ใน `.env.local` ก่อนรัน)
 
-> ใช้คำสั่งนี้อีกครั้งเมื่อแก้วันที่ใน Google Sheet โดยตรง — แอปซิงก์ปฏิทินเฉพาะตอนบันทึกผ่านแอป
+> แก้ใน Google Sheet โดยตรงก็ได้: ทุกครั้งที่เปิดหน้า Dashboard แอปจะเทียบ Sheet กับปฏิทินแล้วแก้เฉพาะที่ต่าง (เบื้องหลัง ไม่ทำให้หน้าช้า)
+> รวมถึงแถวที่ลบใน Sheet นัดจะถูกลบตาม — คำสั่งนี้คือวิธีสั่งเองโดยไม่ต้องเปิดเว็บ
+>
+> ใส่ `APP_URL=https://<ชื่อแอป>.vercel.app` ใน `.env.local` ด้วย เพื่อให้ localhost กับเว็บจริงเขียนนัดเหมือนกันทุกตัวอักษร (ไม่งั้นจะเขียนนัดทับกันไปมาเวลาสลับใช้)
 
 ## 5. ทดสอบ
 
@@ -68,4 +71,5 @@ npm.cmd run sync:calendar
 | `sync:calendar` ขึ้น `Not Found` | รหัสปฏิทินผิด หรือยังไม่ได้แชร์ให้ service account |
 | ขึ้น `forbidden` / `insufficient permissions` | แชร์แล้วแต่สิทธิ์เป็นแค่ "ดูรายละเอียดทั้งหมด" → เปลี่ยนเป็น "ทำการเปลี่ยนแปลงกิจกรรม" |
 | ขึ้น `Google Calendar API has not been used` | ยังไม่ได้ทำข้อ 1 (เปิด API แล้วรอ 1–2 นาที) |
+| แก้ใน Sheet แล้วนัดไม่เปลี่ยน | ต้องเปิดหน้า Dashboard 1 ครั้ง (หรือรัน `sync:calendar`) แอปไม่รู้ว่า Sheet ถูกแก้จนกว่าจะเปิด |
 | บันทึกในแอปได้ แต่ไม่มีนัด | ใน Vercel ยังไม่มี `GOOGLE_CALENDAR_ID` หรือยังไม่ Redeploy (ดู error ที่ Vercel → Logs: `[calendar] sync failed`) |

@@ -13,14 +13,23 @@ export function getSheetsApi(): GoogleSheetsApi {
 }
 
 /**
- * Google Calendar sync, or null when GOOGLE_CALENDAR_ID is not set (the feature is optional).
- * `appUrl` is this site's origin, used for the edit link in event descriptions.
+ * The site's public URL for links in calendar events: APP_URL if set, else Vercel's production domain.
+ * Always the same value (not the request's host), so an event written by a save and by the dashboard's
+ * background check look identical and are not rewritten back and forth.
  */
-export function getCalendar(appUrl: string | null): { api: GoogleCalendarApi; appUrl: string | null } | null {
+export function appBaseUrl(): string | null {
+  const explicit = process.env.APP_URL?.trim().replace(/\/+$/, "");
+  if (explicit) return explicit;
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  return vercel ? `https://${vercel}` : null;
+}
+
+/** Google Calendar sync, or null when GOOGLE_CALENDAR_ID is not set (the feature is optional). */
+export function getCalendar(): { api: GoogleCalendarApi; appUrl: string | null } | null {
   const calendarId = process.env.GOOGLE_CALENDAR_ID?.trim();
   if (!calendarId) return null;
   const env = pickEnv(["GOOGLE_SERVICE_ACCOUNT_EMAIL", "GOOGLE_SERVICE_ACCOUNT_KEY"]);
-  return { api: GoogleCalendarApi.fromServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_EMAIL, env.GOOGLE_SERVICE_ACCOUNT_KEY, calendarId), appUrl };
+  return { api: GoogleCalendarApi.fromServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_EMAIL, env.GOOGLE_SERVICE_ACCOUNT_KEY, calendarId), appUrl: appBaseUrl() };
 }
 
 /**

@@ -12,11 +12,11 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/application
   return Response.json(r.body, { status: r.status });
 }
 
-export async function DELETE(request: Request, ctx: RouteContext<"/api/applications/[id]">) {
+export async function DELETE(_request: Request, ctx: RouteContext<"/api/applications/[id]">) {
   const denied = await unauthorized();
   if (denied) return denied;
   const { id } = await ctx.params;
-  const r = await handleDelete(id, { api: getSheetsApi(), calendar: getCalendar(new URL(request.url).origin) });
+  const r = await handleDelete(id, { api: getSheetsApi(), calendar: getCalendar() });
   return Response.json(r.body, { status: r.status });
 }
 
@@ -25,6 +25,6 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/applicatio
   if (denied) return denied;
   const { id } = await ctx.params;
   const body = await request.json().catch(() => null);
-  const r = await handlePatch(id, body, { api: getSheetsApi(), calendar: getCalendar(new URL(request.url).origin) });
+  const r = await handlePatch(id, body, { api: getSheetsApi(), calendar: getCalendar() });
   return Response.json(r.body, { status: r.status });
 }
