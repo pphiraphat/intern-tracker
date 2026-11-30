@@ -131,12 +131,12 @@ export function EditApplicationForm({ app, details }: { app: Application; detail
             ลบ <b>{app.company || "รายการนี้"}</b> ออกจาก Google Sheet ถาวร? ถ้าแค่ไม่สมัครแล้ว เปลี่ยนสถานะเป็น <b>Rejected / Cancelled</b> แทนได้
           </p>
           <div className="flex shrink-0 gap-2">
-            {/* Safe choice left, destructive right: same order as ยกเลิก / บันทึก at the bottom */}
-            <button type="button" onClick={() => setConfirmDelete(false)} className={`${btn} border border-field-line bg-page text-ink`}>
-              ไม่ลบ
-            </button>
+            {/* Delete first (left), keep on the right */}
             <button type="button" onClick={remove} disabled={busy === "deleting"} className={`${btn} bg-st-rejected-fg text-white`}>
               {busy === "deleting" ? "กำลังลบ…" : "ลบถาวร"}
+            </button>
+            <button type="button" onClick={() => setConfirmDelete(false)} className={`${btn} border border-field-line bg-page text-ink`}>
+              ไม่ลบ
             </button>
           </div>
         </div>
