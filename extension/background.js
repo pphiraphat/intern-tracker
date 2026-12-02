@@ -97,9 +97,22 @@ function grabPage() {
     const title = (document.querySelector("h1") || {}).innerText || "";
     return title && !body.startsWith(title.trim()) ? `${title.trim()}\n\n${body}` : body;
   };
+  // A post opened on top of another page (Facebook: a post clicked in the feed or in "Saved") is a dialog;
+  // the URL is the post's, but main/body still hold the page behind it (many other posts). Take the dialog.
+  // Only on Facebook or when the dialog holds a post (an article), so cookie/consent dialogs are never picked.
+  const openPost = () => {
+    const dialogs = Array.from(document.querySelectorAll("[role='dialog']")).filter((d) => d.getClientRects().length && d.innerText);
+    const top = dialogs[dialogs.length - 1];
+    if (!top || !(/(^|\.)facebook\.com$/.test(location.hostname) || top.querySelector("[role='article'], article"))) return "";
+    const t = top.innerText.trim();
+    if (t.length < 80) return "";
+    used.add(top);
+    return t;
+  };
   const both = (a, b) => [pick(a), pick(b, 1)].filter(Boolean).join("\n\n");
   let text =
     (selection.length >= 30 && selection) ||
+    openPost() ||
     aboutJob() ||
     // LinkedIn job page seen without logging in
     (pick(".show-more-less-html__markup") && both(".top-card-layout__entity-info", ".show-more-less-html__markup")) ||
