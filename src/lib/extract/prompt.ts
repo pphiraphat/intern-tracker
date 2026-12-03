@@ -6,7 +6,8 @@
 // v5: year-less dates / month ranges → next upcoming date, flagged (user decision; was: leave null)
 // v6: a program name is not a position → position null (user fills it in)
 // v7: posting may be an image; several positions → position null + list in notes; QR codes are not read
-export const PROMPT_VERSION = "v7";
+// v8: text + the post's picture together (Chrome extension): read both
+export const PROMPT_VERSION = "v8";
 
 /**
  * Next month/day on or after today, as YYYY-MM-DD (used to build the prompt's examples).

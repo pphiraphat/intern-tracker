@@ -5,10 +5,11 @@
 // An image (poster / screenshot) can be pasted with Ctrl+V, dropped on the box, or picked with "แนบรูป";
 // it replaces the text box until removed.
 // From the Chrome extension: /add?from=extension receives the page's text + URL + title (see
-// lib/extensionPayload.ts), fills the box and summarizes right away; the URL and title go along as hints.
+// lib/extensionPayload.ts), fills the box and summarizes right away; the URL and title go along as hints,
+// and the post's picture (if any) is read together with the text.
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { EXTENSION_EVENT, EXTENSION_GLOBAL, parseExtensionPayload, type ExtensionPosting } from "@/lib/extensionPayload";
+import { EXTENSION_EVENT, EXTENSION_GLOBAL, parseExtensionPayload, type ExtensionImage, type ExtensionPosting } from "@/lib/extensionPayload";
 import { isImageFile, prepareImage, type PreparedImage } from "@/lib/imageUpload";
 import type { NewApplication } from "@/lib/mapExtraction";
 import type { PostingExtraction } from "@/lib/schema";
@@ -40,6 +41,8 @@ export function AddPostingForm({ demo }: { demo?: { input: string; result: Extra
   const [dragging, setDragging] = useState(false);
   /** page the text came from (Chrome extension) — sent as hints and kept as the posting link */
   const [page, setPage] = useState<{ url: string | null; title: string | null } | null>(null);
+  /** the post's picture from the extension, read along with the text (not the same as an attached image) */
+  const [postImage, setPostImage] = useState<ExtensionImage | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const extensionTaken = useRef(false);
   const data = result?.extraction ?? null;
@@ -74,6 +77,7 @@ export function AddPostingForm({ demo }: { demo?: { input: string; result: Extra
       window.history.replaceState(null, "", "/add"); // a reload should not summarize again
       setInput(posting.text);
       setPage({ url: posting.url, title: posting.title });
+      setPostImage(posting.image ?? null);
       void summarize(posting);
     };
     if (w[EXTENSION_GLOBAL]) take(w[EXTENSION_GLOBAL]);
@@ -86,6 +90,7 @@ export function AddPostingForm({ demo }: { demo?: { input: string; result: Extra
   async function summarize(fromExtension?: ExtensionPosting) {
     const value = fromExtension ? fromExtension.text : input.trim();
     const context = fromExtension ? { url: fromExtension.url, title: fromExtension.title } : page;
+    const withImage = fromExtension ? fromExtension.image : (postImage ?? undefined);
     const asUrl = !fromExtension && isUrl;
     if (!image && !value) {
       setError("วางลิงก์ ข้อความ หรือรูปประกาศก่อน");
@@ -103,7 +108,7 @@ export function AddPostingForm({ demo }: { demo?: { input: string; result: Extra
             ? { kind: "image", mimeType: image.mimeType, data: image.data }
             : asUrl
               ? { kind: "url", url: value }
-              : { kind: "text", text: value, url: context?.url ?? undefined, title: context?.title ?? undefined },
+              : { kind: "text", text: value, url: context?.url ?? undefined, title: context?.title ?? undefined, image: withImage },
         ),
       });
       const body = await res.json().catch(() => ({}));
@@ -197,6 +202,16 @@ export function AddPostingForm({ demo }: { demo?: { input: string; result: Extra
               aria-describedby="posting-status"
               className="min-h-[220px] flex-1 resize-none bg-transparent px-5 text-base leading-relaxed placeholder:text-muted focus:outline-none lg:px-7 lg:text-[15px]"
             />
+            {postImage && (
+              <div className="flex items-center gap-3 px-5 pb-4 lg:px-7">
+                {/* eslint-disable-next-line @next/next/no-img-element -- inline picture handed over by the extension */}
+                <img src={`data:${postImage.mimeType};base64,${postImage.data}`} alt="รูปในโพสต์" className="h-14 w-14 rounded-[10px] border border-line object-cover" />
+                <p className="flex-1 text-[13px] text-muted">รูปในโพสต์ · AI อ่านพร้อมข้อความ</p>
+                <button type="button" onClick={() => setPostImage(null)} disabled={phase === "loading"} className="min-h-11 rounded-full px-3 text-[13px] font-medium text-muted hover:text-ink lg:min-h-9">
+                  ไม่ใช้รูป
+                </button>
+              </div>
+            )}
           </>
         )}
         <div className="flex flex-col gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between lg:px-7">
@@ -211,7 +226,7 @@ export function AddPostingForm({ demo }: { demo?: { input: string; result: Extra
                 ? `รูป · ${image.name} · AI อ่าน QR code ไม่ได้`
                 : input.trim()
                   ? page?.url
-                    ? `จาก Chrome extension · ${hostOf(page.url)}`
+                    ? `จาก Chrome extension · ${hostOf(page.url)}${postImage ? " · พร้อมรูปในโพสต์" : ""}`
                     : isUrl
                     ? "ลิงก์ · จะดึงข้อความจากหน้าเว็บ"
                     : `ข้อความ · ${input.trim().length.toLocaleString()} ตัวอักษร`

@@ -15,6 +15,13 @@ describe("parseExtensionPayload", () => {
     expect(r.title).toHaveLength(300);
     expect(r.text).toHaveLength(50_000);
   });
+  it("keeps a supported post image, drops a bad one but keeps the text", () => {
+    const image = { mimeType: "image/jpeg", data: "QUJD" };
+    expect(parseExtensionPayload({ text, image })?.image).toEqual(image);
+    expect(parseExtensionPayload({ text, image: { mimeType: "image/svg+xml", data: "QUJD" } })).toEqual({ text: text.trim(), url: null, title: null });
+    expect(parseExtensionPayload({ text, image: { mimeType: "image/png", data: "not base64!" } })?.image).toBeUndefined();
+    expect(parseExtensionPayload({ text, image: { mimeType: "image/png", data: "A".repeat(5_600_001) } })?.image).toBeUndefined();
+  });
   it("rejects anything that is not a usable posting", () => {
     expect(parseExtensionPayload(null)).toBeNull();
     expect(parseExtensionPayload({ text: "   " })).toBeNull();

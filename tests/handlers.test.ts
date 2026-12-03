@@ -50,6 +50,21 @@ describe("handleExtract", () => {
     expect(calls.extract).toBe(0);
   });
 
+  it("text + image (extension post with a poster) → both go to extract, sourceType text", async () => {
+    let seen: { text?: string; image?: unknown } = {};
+    const deps = { fetchPage: async () => { throw new Error("no fetch"); }, extract: async (text: string, _p: unknown, image?: unknown) => ((seen = { text, image }), ok) };
+    const r = await handleExtract({ kind: "text", text: longText, url: "https://facebook.com/x/posts/1", image: { mimeType: "image/jpeg", data: "QUJD" } }, deps);
+    expect(r.status).toBe(200);
+    expect(seen).toEqual({ text: longText.trim(), image: { mimeType: "image/jpeg", data: "QUJD" } });
+    expect(r.body).toMatchObject({ sourceType: "text", application: { postingUrl: "https://facebook.com/x/posts/1" } });
+  });
+  it("text + a bad image → 400, Gemini not called", async () => {
+    const { deps, calls } = extractDeps({ ok: true, text: "", title: "" });
+    expect((await handleExtract({ kind: "text", text: longText, image: { mimeType: "image/gif", data: "QUJD" } }, deps)).status).toBe(400);
+    expect((await handleExtract({ kind: "text", text: longText, image: { mimeType: "image/png", data: "A".repeat(MAX_IMAGE_BASE64 + 1) } }, deps)).status).toBe(400);
+    expect(calls.extract).toBe(0);
+  });
+
   it("url login wall → 422 and Gemini is not called", async () => {
     const { deps, calls } = extractDeps({ ok: false, reason: "login_wall" });
     const r = await handleExtract({ kind: "url", url: "https://linkedin.com/x" }, deps);

@@ -48,11 +48,24 @@ const FETCH_MESSAGES: Record<Exclude<FetchResult, { ok: true }>["reason"], strin
 // ---------- POST /api/extract ----------
 
 const ExtractBody = z.discriminatedUnion("kind", [
-  // url/title: optional page context (sent by the Chrome extension along with the page's text)
-  z.object({ kind: z.literal("text"), text: z.string(), url: z.string().optional(), title: z.string().optional() }),
+  // url/title: optional page context (sent by the Chrome extension along with the page's text);
+  // image: the post's picture (a poster), read together with the text
+  z.object({
+    kind: z.literal("text"),
+    text: z.string(),
+    url: z.string().optional(),
+    title: z.string().optional(),
+    image: z.object({ mimeType: z.string(), data: z.string() }).optional(),
+  }),
   z.object({ kind: z.literal("url"), url: z.string() }),
   z.object({ kind: z.literal("image"), mimeType: z.string(), data: z.string() }),
 ]);
+
+function checkImage({ mimeType, data }: { mimeType: string; data: string }): HandlerResult | null {
+  if (!(IMAGE_TYPES as readonly string[]).includes(mimeType)) return { status: 400, body: { error: "bad_image", message: "รองรับเฉพาะรูป PNG, JPG, WebP หรือ HEIC" } };
+  if (!data || data.length > MAX_IMAGE_BASE64) return { status: 400, body: { error: "too_large", message: "รูปใหญ่เกินไป (เกิน 4 MB)" } };
+  return null;
+}
 
 export async function handleExtract(
   body: unknown,
@@ -70,10 +83,9 @@ export async function handleExtract(
   let pageTitle: string | null = null;
   let image: ImageInput | undefined;
   if (parsed.data.kind === "image") {
-    const { mimeType, data } = parsed.data;
-    if (!(IMAGE_TYPES as readonly string[]).includes(mimeType)) return { status: 400, body: { error: "bad_image", message: "รองรับเฉพาะรูป PNG, JPG, WebP หรือ HEIC" } };
-    if (!data || data.length > MAX_IMAGE_BASE64) return { status: 400, body: { error: "too_large", message: "รูปใหญ่เกินไป (เกิน 4 MB)" } };
-    image = { mimeType, data };
+    const bad = checkImage(parsed.data);
+    if (bad) return bad;
+    image = { mimeType: parsed.data.mimeType, data: parsed.data.data };
     text = IMAGE_SOURCE_TEXT;
   } else if (parsed.data.kind === "url") {
     postingUrl = parsed.data.url.trim();
@@ -88,9 +100,15 @@ export async function handleExtract(
     pageTitle = parsed.data.title?.trim().slice(0, 300) || null;
     if (!text) return { status: 400, body: { error: "empty", message: "วางลิงก์หรือข้อความประกาศก่อน" } };
     if (text.length > MAX_TEXT) return { status: 400, body: { error: "too_long", message: "ข้อความยาวเกินไป (เกิน 50,000 ตัวอักษร)" } };
+    if (parsed.data.image) {
+      const bad = checkImage(parsed.data.image);
+      if (bad) return bad;
+      image = parsed.data.image;
+    }
   }
 
-  const result = await deps.extract(text, { url: postingUrl, title: pageTitle }, image);
+  // an image alone is the whole posting (no text to read); text + image are read together
+  const result = await deps.extract(parsed.data.kind === "image" ? "" : text, { url: postingUrl, title: pageTitle }, image);
   if (!result.ok) return { status: 502, body: { error: result.error, message: result.message } };
   return {
     status: 200,

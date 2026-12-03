@@ -78,6 +78,16 @@ describe("extractPosting", () => {
     expect(seenPrompt).toContain("attached image");
   });
 
+  it("text + image: the prompt keeps the text and asks to read the image too", async () => {
+    let seenPrompt = "";
+    let seenImage: unknown;
+    const img = { mimeType: "image/jpeg", data: "QUJD" };
+    await extractPosting("SCB TechX internship 2027", async (p, image) => ((seenPrompt = p), (seenImage = image), JSON.stringify(validPosting)), today, {}, img);
+    expect(seenImage).toEqual(img);
+    expect(seenPrompt).toContain("SCB TechX internship 2027");
+    expect(seenPrompt).toContain("also has the attached image");
+  });
+
   it("other errors → ai_error", async () => {
     const r = await extractPosting("x", async () => { throw new Error("boom"); }, today);
     expect(r).toMatchObject({ ok: false, error: "ai_error" });
@@ -105,7 +115,7 @@ describe("buildPrompt", () => {
     const p = buildPrompt("x", today);
     expect(p).toContain("A program name (e.g. \"Co-operative Education Program\") is NOT a position");
     expect(p).not.toContain("may be used as the position");
-    expect(PROMPT_VERSION).toBe("v7");
+    expect(PROMPT_VERSION).toBe("v8");
   });
 
   it("several positions in one posting: position null, list them in notes; QR codes are not read", () => {

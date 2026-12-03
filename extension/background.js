@@ -1,5 +1,6 @@
 // InternTracker extension — click the toolbar button on a posting page:
-//   1. read that tab's text, URL and title (activeTab: only the tab you clicked, only when you click)
+//   1. read that tab's text, URL and title, plus the post's main picture if it has one (a poster often
+//      holds the dates the text leaves out) (activeTab: only the tab you clicked, only when you click)
 //   2. open <your app>/add?from=extension in a new tab
 //   3. once that tab shows the add page (after login if needed), hand the posting over to the page
 // The posting is kept in session storage (memory, cleared when Chrome closes) while it waits, so the
@@ -34,6 +35,13 @@ chrome.action.onClicked.addListener(async (tab) => {
     flash(tab.id, "×", "หน้านี้แทบไม่มีข้อความ");
     return;
   }
+  // the picture is a bonus: if it can't be read, the text still goes
+  const found = posting.image;
+  delete posting.image;
+  try {
+    const image = await postImage(found, tab.windowId);
+    if (image) posting.image = image;
+  } catch (e) {}
 
   const appTab = await chrome.tabs.create({ url: `${appUrl}/add?from=extension`, index: tab.index + 1 });
   await chrome.storage.session.set({ [`pending:${appTab.id}`]: { posting, appUrl, at: Date.now() } });
@@ -66,8 +74,46 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
 
 chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove(`pending:${tabId}`));
 
+const MAX_IMAGE_EDGE = 2000; // same as an image attached on the add page (lib/imageUpload.ts)
+const MAX_IMAGE_BASE64 = 4_000_000;
+
+/**
+ * The post's picture as a JPEG (long edge ≤ 2000px), or null. grabPage found it: either its bytes (when the
+ * image host lets the page read them) or only where it sits on screen — then it is cut out of a capture of
+ * the visible tab (activeTab allows that, so no access to image hosts such as fbcdn.net is needed).
+ */
+async function postImage(found, windowId) {
+  if (!found) return null;
+  let blob = null;
+  if (found.data) {
+    blob = await (await fetch(`data:${found.type};base64,${found.data}`)).blob();
+  } else if (found.rect) {
+    const shot = await chrome.tabs.captureVisibleTab(windowId, { format: "png" });
+    const page = await createImageBitmap(await (await fetch(shot)).blob());
+    const k = page.width / found.viewportWidth; // screen pixels per CSS pixel
+    const { x, y, width, height } = found.rect;
+    const crop = new OffscreenCanvas(Math.round(width * k), Math.round(height * k));
+    crop.getContext("2d").drawImage(page, x * k, y * k, width * k, height * k, 0, 0, crop.width, crop.height);
+    blob = await crop.convertToBlob({ type: "image/png" });
+  }
+  if (!blob) return null;
+  const bitmap = await createImageBitmap(blob);
+  const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = new OffscreenCanvas(Math.round(bitmap.width * scale), Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; // transparent areas become white, not black, in JPEG
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const jpeg = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.9 });
+  const bytes = new Uint8Array(await jpeg.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const data = btoa(binary);
+  return data.length <= MAX_IMAGE_BASE64 ? { mimeType: "image/jpeg", data } : null;
+}
+
 /** Runs inside the posting page. Selected text wins (if you selected the posting part on purpose). */
-function grabPage() {
+async function grabPage() {
   const selection = String(window.getSelection() || "").trim();
   // The posting itself, not the whole page: feeds (LinkedIn) hold many posts plus menus and ads.
   // Order: what you selected → known posting containers → the page's main area → whole body.
@@ -163,7 +209,42 @@ function grabPage() {
       return `${(a.textContent || "").trim().slice(0, 60) || "link"} -> ${href}`;
     });
   const full = links.length ? `${text}\n\nApply links:\n${links.join("\n")}` : text;
-  return { text: full.slice(0, 50000), url: location.href, title: document.title };
+
+  // The post's main picture: the largest image shown inside the part the text came from (never the whole
+  // page, so ads and other posts are left out). Avatars, icons and emoji are too small to count.
+  let image = null;
+  const pics = scopes
+    .filter((root) => root !== document)
+    .flatMap((root) => Array.from(root.querySelectorAll("img")))
+    .map((img) => ({ img, r: img.getBoundingClientRect() }))
+    .filter(({ img, r }) => r.width >= 200 && r.height >= 200 && (img.naturalWidth || 0) >= 300 && img.currentSrc)
+    .sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height);
+  if (pics.length) {
+    const { img, r } = pics[0];
+    try {
+      // its bytes, when the image host lets the page read them (CORS)
+      const res = await fetch(img.currentSrc, { credentials: "omit" });
+      const blob = res.ok ? await res.blob() : null;
+      if (blob && blob.type.startsWith("image/") && blob.size < 8_000_000) {
+        const data = await new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result).replace(/^data:[^,]*,/, ""));
+          fr.onerror = () => reject(fr.error);
+          fr.readAsDataURL(blob);
+        });
+        image = { type: blob.type, data };
+      }
+    } catch (e) {}
+    // otherwise where it is on screen (the extension cuts it out of a capture of the tab)
+    if (!image) {
+      const x = Math.max(0, r.left);
+      const y = Math.max(0, r.top);
+      const width = Math.min(innerWidth, r.right) - x;
+      const height = Math.min(innerHeight, r.bottom) - y;
+      if (width >= 200 && height >= 200) image = { rect: { x, y, width, height }, viewportWidth: innerWidth };
+    }
+  }
+  return { text: full.slice(0, 50000), url: location.href, title: document.title, image };
 }
 
 function flash(tabId, badge, title) {

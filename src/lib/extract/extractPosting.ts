@@ -18,7 +18,14 @@ export type ExtractResult =
 export async function extractPosting(text: string, generate: Generate, todayIso: string, page: PageContext = {}, image?: ImageInput): Promise<ExtractResult> {
   let raw: string;
   try {
-    const postingText = image ? "(The posting is the attached image. Read every piece of text in it.)" : text;
+    // image only → the image is the posting; text + image (a post with its poster) → read both together
+    const postingText = !image
+      ? text
+      : text.trim()
+        ? `${text}
+
+(The post also has the attached image. Read every piece of text in it too: it often holds the dates, requirements or how to apply that the text above leaves out. Use what both say.)`
+        : "(The posting is the attached image. Read every piece of text in it.)";
     raw = await generate(buildPrompt(postingText, todayIso, page), image);
   } catch (e) {
     const status = (e as { status?: number })?.status;
@@ -47,7 +54,7 @@ export async function extractPosting(text: string, generate: Generate, todayIso:
   }
   // Safety net: the prompt's month-range rule ("November - December" → next Dec 31) is sometimes skipped
   // by the model; apply it here when the closing date came back empty. Always flagged for the user.
-  if (!data.applyClose && !image) {
+  if (!data.applyClose && text.trim()) {
     const window = inferApplicationWindow(text, todayIso);
     if (window) {
       data.applyClose = window.close;
