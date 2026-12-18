@@ -24,6 +24,8 @@ export type UpdateItem = {
   id: string;
   company: string;
   status: Status | null;
+  /** the one application this email is about; null when it matched several (pick on the edit page instead) */
+  appId: string | null;
   meta: string;
   gmailUrl: string;
 };

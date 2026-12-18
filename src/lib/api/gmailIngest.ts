@@ -36,7 +36,7 @@ const IngestBody = z.object({
 });
 
 /** Appends a line to the notes, dropping the oldest lines if the cell would get too big for Sheets. */
-function appendNote(notes: string, line: string): string {
+export function appendNote(notes: string, line: string): string {
   let out = notes ? `${notes}\n${line}` : line;
   while (out.length > MAX_CELL_CHARS) {
     const cut = out.indexOf("\n");
@@ -46,7 +46,7 @@ function appendNote(notes: string, line: string): string {
 }
 
 /** "2026-11-29T03:00:00Z" → "2026-11-29" in Thai time (falls back to today for odd dates). */
-function bangkokDate(iso: string, fallback: string): string {
+export function bangkokDate(iso: string, fallback: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? fallback : new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(d);
 }

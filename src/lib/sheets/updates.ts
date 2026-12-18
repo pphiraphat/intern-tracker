@@ -1,7 +1,8 @@
 // Hidden "_updates" tab: what Gmail sync found, shown in the dashboard's "อัปเดตใหม่" card.
 // One row per processed email, so the same message is never handled twice.
 //   state: new (in the card) · seen (acknowledged) · skipped (not about the application — never shown)
-//   status: the status the application was moved to; empty = "ต้องตรวจ" (needs the user's eye)
+//   status: the status the application was moved to; empty = "ต้องตรวจ" (needs the user's eye) — the user can
+//           then pick the email's outcome on the dashboard, which fills it in (see resolveUpdate)
 import type { Status, UpdateItem } from "../types";
 import { STATUSES } from "../types";
 import type { SheetsApi } from "./api";
@@ -50,6 +51,24 @@ export async function addUpdate(api: SheetsApi, u: UpdateRecord): Promise<void> 
 
 export const gmailUrl = (messageId: string) => `https://mail.google.com/mail/u/0/#all/${encodeURIComponent(messageId)}`;
 
+/** An email matched to several applications is stored with all their names ("A / B"): no single app then. */
+const singleAppId = (r: string[]) => (r[col("appId")] && !r[col("company")].includes(" / ") ? r[col("appId")] : null);
+
+export type StoredUpdate = { row: number; id: string; appId: string | null; state: string; status: string; meta: string; receivedAt: string };
+
+export async function getUpdate(api: SheetsApi, id: string): Promise<StoredUpdate | null> {
+  const all = await rows(api);
+  const i = all.findIndex((r) => r[col("id")] === id);
+  if (i === -1) return null;
+  const r = all[i];
+  return { row: i + 2, id, appId: singleAppId(r), state: r[col("state")], status: r[col("status")], meta: r[col("meta")], receivedAt: r[col("receivedAt")] };
+}
+
+/** Records the outcome the user picked for a "ต้องตรวจ" email. */
+export async function setUpdateStatus(api: SheetsApi, u: StoredUpdate, status: Status): Promise<void> {
+  await api.updateCells(UPDATES_SHEET, [{ row: u.row, col: col("status"), value: status }]);
+}
+
 /** Items for the dashboard card, newest first. */
 export async function listNewUpdates(api: SheetsApi): Promise<UpdateItem[]> {
   return (await rows(api))
@@ -61,6 +80,7 @@ export async function listNewUpdates(api: SheetsApi): Promise<UpdateItem[]> {
         id: r[col("id")],
         company: r[col("company")],
         status: (STATUSES as readonly string[]).includes(status) ? (status as Status) : null,
+        appId: singleAppId(r),
         meta: r[col("meta")],
         gmailUrl: gmailUrl(r[col("messageId")]),
       };

@@ -26,9 +26,9 @@ export const DEMO_APPS: Application[] = [
 ];
 
 export const DEMO_UPDATES: UpdateItem[] = [
-  { id: "u1", company: "Lanna AI", status: "Interviewed", meta: "เชิญสัมภาษณ์ 5 ธ.ค. 10:00 ทาง Google Meet", gmailUrl: "#" },
-  { id: "u2", company: "Mekong Pay", status: "Offered", meta: "ยื่นข้อเสนอฝึกงาน ตอบกลับภายใน 7 วัน", gmailUrl: "#" },
-  { id: "u3", company: "Kinnaree Cloud", status: null, meta: "ขอ transcript เพิ่ม · AI ไม่แน่ใจว่าอีเมลนี้หมายถึงอะไร", gmailUrl: "#" },
+  { id: "u1", company: "Lanna AI", appId: "d4", status: "Interviewed", meta: "เชิญสัมภาษณ์ 5 ธ.ค. 10:00 ทาง Google Meet", gmailUrl: "#" },
+  { id: "u2", company: "Mekong Pay", appId: "d7", status: "Offered", meta: "ยื่นข้อเสนอฝึกงาน ตอบกลับภายใน 7 วัน", gmailUrl: "#" },
+  { id: "u3", company: "Kinnaree Cloud", appId: "d5", status: null, meta: "ขอ transcript เพิ่ม · AI ไม่แน่ใจว่าอีเมลนี้หมายถึงอะไร", gmailUrl: "#" },
 ];
 
 export const DEMO_POSTING_TEXT = `Nova Robotics — Robotics Software Intern (Co-operative Education)

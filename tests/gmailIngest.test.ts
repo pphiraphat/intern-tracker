@@ -43,7 +43,7 @@ describe("handleGmailIngest", () => {
 
     const items = await listNewUpdates(sheets);
     expect(items).toEqual([
-      { id: expect.any(String), company: "SCG", status: "Interviewed", meta: "เชิญสัมภาษณ์ 10 ม.ค.", gmailUrl: "https://mail.google.com/mail/u/0/#all/m1" },
+      { id: expect.any(String), company: "SCG", status: "Interviewed", appId: "scg-id", meta: "เชิญสัมภาษณ์ 10 ม.ค.", gmailUrl: "https://mail.google.com/mail/u/0/#all/m1" },
     ]);
   });
 

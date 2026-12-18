@@ -21,7 +21,7 @@ export type CalendarDeps = { api: CalendarApi; appUrl: string | null } | null | 
  * Runs a calendar step without letting it break the save: the Sheet is the source of truth,
  * so a calendar error is logged and reported as { calendar: "failed" }, and the request still succeeds.
  */
-async function calendarStep(calendar: CalendarDeps, step: (c: NonNullable<CalendarDeps>) => Promise<ReconcileResult>): Promise<{ calendar?: "failed" }> {
+export async function calendarStep(calendar: CalendarDeps, step: (c: NonNullable<CalendarDeps>) => Promise<ReconcileResult>): Promise<{ calendar?: "failed" }> {
   if (!calendar) return {};
   try {
     const r = await step(calendar);

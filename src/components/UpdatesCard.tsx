@@ -3,13 +3,17 @@
 // Desktop: scrolls inside the card. Mobile: shows 3, then "ดูทั้งหมด".
 // "รับทราบ" (one item) and "รับทราบทั้งหมด" are saved to the hidden _updates tab; "เลิกทำ" shows for a few
 // seconds after either and puts those items back.
+// A "ต้องตรวจ" item is a dropdown: after reading the email, pick what it means and the application moves to
+// that status (Sheet + calendar), as if Gmail sync had been sure.
 import { useEffect, useState } from "react";
-import type { UpdateItem } from "@/lib/types";
+import type { Status, UpdateItem } from "@/lib/types";
 import { IconArrowUpRight } from "./icons";
 import { ReviewChip, StatusChip } from "./StatusChip";
 
 const MOBILE_LIMIT = 3;
 const UNDO_MS = 6000;
+/** What an HR email can mean ("ยังไม่สมัคร" and "No Response" are never an email's outcome). */
+const OUTCOMES: Status[] = ["Applied", "Pre-Screening", "Interviewed", "Offered", "Rejected / Cancelled"];
 
 /** Saves acknowledgement; failures only log (the item simply shows again on the next load). */
 function saveState(ids: string[], state: "seen" | "new") {
@@ -20,6 +24,55 @@ export function UpdatesCard({ items: initial }: { items: UpdateItem[] }) {
   const [items, setItems] = useState(initial);
   const [undo, setUndo] = useState<UpdateItem[] | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
+  async function resolve(u: UpdateItem, status: Status) {
+    setSaving(u.id);
+    setError("");
+    try {
+      const res = await fetch("/api/updates", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: u.id, status }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.message ?? "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง");
+      setItems((all) => all.map((x) => (x.id === u.id ? { ...x, status } : x)));
+    } catch (e) {
+      setError(`${u.company}: ${e instanceof Error ? e.message : "บันทึกไม่สำเร็จ"}`);
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  /**
+   * The item's status, or for a "ต้องตรวจ" email with one application, a dropdown to pick its outcome
+   * (`short` on the phone: the chevron says it opens, the row has no room for "· เลือกผล").
+   */
+  const badge = (u: UpdateItem, short = false) => {
+    if (u.status) return <StatusChip status={u.status} />;
+    if (!u.appId) return <ReviewChip />;
+    // The chip shows the label; a transparent <select> on top of it opens the list (a visible select is as
+    // wide as its longest option, too wide for the phone row).
+    return (
+      <span className="relative inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-full border border-warn-line bg-warn-bg py-1 pl-2.5 pr-2 text-xs font-medium text-warn-text focus-within:ring-2 focus-within:ring-warn-line">
+        {saving === u.id ? "กำลังบันทึก…" : short ? "ต้องตรวจ" : "ต้องตรวจ · เลือกผล"}
+        <svg viewBox="0 0 24 24" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+        <select
+          value=""
+          disabled={saving === u.id}
+          onChange={(e) => { if (e.target.value) void resolve(u, e.target.value as Status); }}
+          aria-label={`ผลของอีเมลจาก ${u.company}`}
+          title="อ่านอีเมลแล้วเลือกผล: สถานะใบสมัครจะเปลี่ยนตาม"
+          className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-default"
+        >
+          <option value="">ต้องตรวจ · เลือกผล</option>
+          {OUTCOMES.map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
+        </select>
+      </span>
+    );
+  };
 
   useEffect(() => {
     if (!undo) return;
@@ -67,6 +120,11 @@ export function UpdatesCard({ items: initial }: { items: UpdateItem[] }) {
       </div>
 
       {undoBar}
+      {error && (
+        <p role="alert" className="py-1 text-[13px] font-medium text-st-rejected-fg">
+          {error}
+        </p>
+      )}
 
       <ul className={`min-h-0 flex-1 lg:overflow-y-auto thin-scroll ${scrollable ? "lg:scroll-fade" : ""}`}>
         {items.map((u, i) => (
@@ -76,10 +134,10 @@ export function UpdatesCard({ items: initial }: { items: UpdateItem[] }) {
           >
             <div className="min-w-0 flex-1 lg:flex lg:items-center lg:gap-3">
               <p className="text-[15px] font-medium lg:w-28 lg:shrink-0 lg:truncate">{u.company}</p>
-              <span className="hidden lg:inline-flex">{u.status ? <StatusChip status={u.status} /> : <ReviewChip />}</span>
+              <span className="hidden lg:inline-flex">{badge(u)}</span>
               <p className="truncate text-xs text-muted lg:text-[13px]">{u.meta}</p>
             </div>
-            <span className="lg:hidden">{u.status ? <StatusChip status={u.status} /> : <ReviewChip />}</span>
+            <span className="lg:hidden">{badge(u, true)}</span>
             {/* Mobile: 44px icon link. Desktop: text link. */}
             <a
               href={u.gmailUrl}
